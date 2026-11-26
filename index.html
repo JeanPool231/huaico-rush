@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huaico Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/juego.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="lienzo" width="1280" height="720" aria-label="Escena del juego: el personaje corre por la calle mientras el huaico lo persigue"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" hidden>
+    <section class="hud-panel hud-fase" aria-label="Fase">
+      <div class="fila"><strong id="hudFase">FASE 1 / 9</strong><span id="hudEscenario">El barrio</span></div>
+      <div class="segs" id="hudSegs"></div>
+      <div class="fila chico"><span>quedan <strong id="hudQuedan">0:30</strong></span><span>Total <span id="hudTotal">00:00</span></span></div>
+    </section>
+
+    <section class="hud-panel hud-huaico" id="hudHuaico" aria-label="Distancia al huaico">
+      <div class="fila mini"><span>HUAICO</span><span id="hudCercaTexto">A DISTANCIA</span></div>
+      <div class="medidor"><div id="hudCerca"></div></div>
+    </section>
+    <div class="hud-alerta" id="hudAlerta" role="alert" hidden>¡EL HUAICO TE ALCANZA!</div>
+
+    <section class="hud-panel hud-derecha" aria-label="Rescates, dinero y mochila">
+      <div class="dato"><span class="mini">RESCATADOS</span>
+        <strong id="hudAnimales"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#F2A93B"><ellipse cx="12" cy="16" rx="5.5" ry="4.5"/><ellipse cx="5" cy="10" rx="2.3" ry="3"/><ellipse cx="9.3" cy="5.5" rx="2.3" ry="3"/><ellipse cx="14.7" cy="5.5" rx="2.3" ry="3"/><ellipse cx="19" cy="10" rx="2.3" ry="3"/></svg><span id="hudAnimalesN">0</span></strong>
+      </div>
+      <div class="sep"></div>
+      <div class="dato"><span class="mini">DINERO</span><strong class="ambar" id="hudDinero">S/ 0</strong></div>
+      <div class="sep"></div>
+      <div class="dato izq"><span class="mini">MOCHILA</span><div class="hud-mochila" id="hudMochila"></div></div>
+    </section>
+
+    <section class="hud-panel hud-vidas" aria-label="Distancia y vidas">
+      <div class="dato"><span class="mini">DISTANCIA</span><strong class="grande"><span id="hudDist">0</span> m</strong></div>
+      <div class="dato"><span class="mini">VIDAS</span><div class="corazones"><span id="hudVidas" class="corazones"></span><span class="escudo" id="hudCasco" hidden>Escudo</span></div></div>
+    </section>
+
+    <section class="hud-camara" id="hudCamara" aria-label="Cámara de MediaPipe">
+      <div class="cab"><span>MediaPipe · Cabeza</span><span id="hudFps">—</span></div>
+      <div class="video"><video id="video" playsinline muted></video></div>
+      <div class="pie" id="hudGesto">Cabeza al centro</div>
+    </section>
+  </div>
+
+  <div id="banner" class="banner" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <!-- ===== Barra de la calma (llega, puesto y oleada) ===== -->
+  <div id="calmaBarra" class="calma-barra" hidden>
+    <div class="fila"><span id="calmaTitulo">CALMA ENTRE OLEADAS</span><span id="calmaTiempo">0:15</span></div>
+    <div class="barra"><div id="calmaRelleno"></div></div>
+  </div>
+
+  <!-- ===== Pantallas ===== -->
+  <section id="pantallaInicio" class="pantalla titulo" hidden>
+    <div id="fondoTitulo" class="abs-lleno"></div>
+    <div class="titulo-arriba">
+      <div class="aviso-pill"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10 V14"/><path d="M12 17.5 V17.6"/></svg>AVISO: LLUVIAS INTENSAS EN LA SIERRA</div>
+      <h1 class="logo"><span>HUAICO</span><span class="ambar">RUSH</span></h1>
+      <p class="lema">Escapa del huaico · Rescata animales · Llega al refugio</p>
+    </div>
+    <div class="titulo-abajo">
+      <div class="botones">
+        <button id="btnCamara" class="btn primario grande" type="button">▶ JUGAR CON LA CABEZA</button>
+        <button id="btnTeclado" class="btn" type="button">Jugar con teclado</button>
+      </div>
+      <p class="pill-chica">Inclina la cabeza: carril · Levántala: saltar · Bájala: agacharte</p>
+      <p class="estado" id="estadoInicio" role="status"></p>
+      <button id="btnReiniciarDinero" class="btn-texto" type="button">Reiniciar el dinero guardado</button>
+    </div>
+    <p class="fuentes">Datos de prevención: INDECI · CENEPRED · SENAMHI</p>
+  </section>
+
+  <section id="pantallaIntro" class="pantalla negra" hidden></section>
+
+  <section id="pantallaCalibracion" class="pantalla transparente" hidden>
+    <div class="caja calib">
+      <span class="kicker">CALIBRACIÓN</span>
+      <div class="num" id="calibNum">3</div>
+      <h2>Mira al frente y no te muevas</h2>
+      <div class="barra"><div id="calibBarra"></div></div>
+      <p class="estado" id="calibEstado"></p>
+    </div>
+  </section>
+
+  <section id="pantallaTienda" class="pantalla oscura" hidden>
+    <div class="tienda" id="tiendaInicial">
+      <header class="t-cab">
+        <div>
+          <span class="kicker">ANTES DE SALIR</span>
+          <h2>Arma tu mochila de emergencia</h2>
+          <p>Tienes <b>3 espacios</b>. Elige lo que más te servirá durante el huaico.</p>
+        </div>
+        <div class="t-billetera"><span class="mini">TU DINERO</span><strong class="t-dinero">S/ 0</strong></div>
+      </header>
+      <ul class="t-tarjetas" aria-label="Artículos de la tienda"></ul>
+      <div class="t-abajo">
+        <section class="t-mochila" aria-label="Tu mochila"><div class="fila"><strong>Tu mochila</strong><span class="t-cuenta ambar"></span></div><div class="t-espacios"></div></section>
+        <section class="t-detalle" aria-label="Artículo seleccionado">
+          <div class="fila"><strong class="t-nombre"></strong><span class="t-precio ambar"></span></div>
+          <div class="t-cols"><div><span class="mini ambar">EN EL JUEGO</span><p class="t-juego"></p></div><div><span class="mini celeste">EN LA VIDA REAL</span><p class="t-real"></p></div></div>
+          <div class="t-aviso"></div>
+        </section>
+      </div>
+      <div class="t-controles"><span>← → Inclina para elegir</span><span>↑ Levanta para comprar</span><span>↓ Baja para terminar</span></div>
+    </div>
+    <div class="mochila-lista" id="mochilaLista" hidden>
+      <div class="caja">
+        <span class="kicker verde">MOCHILA COMPLETA</span>
+        <h2>¡Mochila lista!</h2>
+        <div class="lista-iconos" id="listaIconos"></div>
+        <p>Recuerda: en la vida real, la mochila se prepara <b class="ambar">antes</b> de la temporada de lluvias, no cuando el huaico ya está bajando.</p>
+        <div class="cuenta">¡Empieza la huida en <span id="listaNum">3</span>!</div>
+        <span class="chico">Baja la cabeza (o ↓) para empezar ya</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="pantallaCalmaLlega" class="pantalla transparente abajo" hidden>
+    <div class="caja calma">
+      <h2>El huaico se detuvo…</h2>
+      <p class="grande ambar">…pero no regreses. Suelen venir más oleadas.</p>
+      <p>Quédate lejos del cauce hasta que las autoridades digan que es seguro volver.</p>
+    </div>
+  </section>
+
+  <section id="pantallaPuesto" class="pantalla transparente" hidden>
+    <aside class="sabias" aria-label="¿Sabías que…?">
+      <span class="sabias-titulo">¿SABÍAS QUE…?</span>
+      <p id="sabiasTexto"></p>
+      <span class="chico" id="sabiasFuente"></span>
+    </aside>
+    <div class="tienda puesto" id="tiendaPuesto">
+      <header class="t-cab">
+        <div>
+          <h2>Puesto de abastecimiento</h2>
+          <p class="rojo-claro">Precios de emergencia · todo cuesta 1,5 veces más</p>
+        </div>
+        <div class="t-billetera"><span class="mini">TU DINERO</span><strong class="t-dinero">S/ 0</strong></div>
+      </header>
+      <ul class="t-tarjetas" aria-label="Artículos del puesto"></ul>
+      <div class="t-abajo">
+        <section class="t-mochila" aria-label="Tu mochila"><div class="fila"><strong>Tu mochila</strong><span class="t-cuenta ambar"></span></div><div class="t-espacios"></div></section>
+        <section class="t-detalle" aria-label="Artículo seleccionado">
+          <div class="fila"><strong class="t-nombre"></strong><span class="t-precio ambar"></span></div>
+          <div class="t-cols"><div><span class="mini ambar">EN EL JUEGO</span><p class="t-juego"></p></div><div><span class="mini celeste">EN LA VIDA REAL</span><p class="t-real"></p></div></div>
+          <div class="t-aviso"></div>
+        </section>
+      </div>
+      <div class="t-controles"><span>← → Elegir</span><span>↑ Comprar</span><span>↓ Salir</span></div>
+    </div>
+  </section>
+
+  <section id="pantallaOleada" class="pantalla transparente abajo" hidden>
+    <div class="oleada" role="alert">
+      <div class="oleada-num" id="oleadaNum">5</div>
+      <div><h2>¡SE VIENE OTRA OLEADA!</h2><p>Siguiente: <b id="oleadaSig">La carretera</b> · prepárate para correr</p></div>
+    </div>
+  </section>
+
+  <section id="pantallaEntrada" class="pantalla negra" hidden></section>
+
+  <div id="zonaSegura" hidden>
+    <svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" class="abs">
+      <defs><radialGradient id="zsBrillo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4ADE80" stop-opacity=".45"/><stop offset="1" stop-color="#4ADE80" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="1090" cy="380" rx="260" ry="220" fill="url(#zsBrillo)"/>
+      <g stroke="#2A1D10" stroke-width="2.5" stroke-linejoin="round">
+        <polygon points="880,560 1280,560 1280,600 880,600" fill="#7A6444"/><polygon points="930,520 1280,520 1280,560 930,560" fill="#8A7450"/>
+        <polygon points="980,480 1280,480 1280,520 980,520" fill="#7A6444"/><polygon points="1030,440 1280,440 1280,480 1030,480" fill="#8A7450"/>
+        <polygon points="1080,400 1280,400 1280,440 1080,440" fill="#7A6444"/><polygon points="1130,360 1280,360 1280,400 1130,400" fill="#8A7450"/>
+      </g>
+      <path d="M900 560 L1150 360" stroke="#C9CDD1" stroke-width="5"/>
+      <path d="M1000 470 V250" stroke="#3A2414" stroke-width="8"/>
+      <rect x="890" y="170" width="250" height="96" rx="12" fill="#2E9E5B" stroke="#D9F5E3" stroke-width="4"/>
+      <text x="985" y="212" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">ZONA</text>
+      <text x="985" y="246" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">SEGURA</text>
+      <path d="M1080 218 H1120 M1104 200 L1124 218 L1104 236" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M690 300 Q800 230 900 270" fill="none" stroke="#4ADE80" stroke-width="6" stroke-linecap="round" stroke-dasharray="16 12"/>
+    </svg>
+    <div class="zs-aviso" role="status">» ¡Inclina la cabeza a la derecha y sube a la zona alta!</div>
+  </div>
+
+  <div id="fondoRefugio" class="abs-lleno" hidden></div>
+  <section id="pantallaRefugio" class="pantalla sin-fondo" hidden>
+    <div class="ref-titulo">
+      <h1>¡Llegaste al refugio!</h1>
+      <p id="refTexto"></p>
+    </div>
+    <div class="ref-burbuja">¡Bienvenido! Aquí no llega el huaico.</div>
+    <span class="ref-pie">Baja la cabeza (o ↓) para ver tus estadísticas</span>
+  </section>
+
+  <section id="pantallaPausa" class="pantalla transparente" hidden>
+    <div class="caja"><h2>Pausa</h2><p>Presiona P para continuar.</p></div>
+  </section>
+
+  <section id="pantallaFin" class="pantalla estadisticas" hidden>
+    <header class="est-cab">
+      <div><span class="kicker">RESULTADOS DE TU HUIDA</span><h2 id="finTitulo">¡Sobreviviste al huaico!</h2></div>
+      <div class="est-otra">↑ Levanta la cabeza (o R) para jugar de nuevo</div>
+    </header>
+    <section class="est-medalla" aria-label="Medalla" id="finMedalla"></section>
+    <section class="est-carrera" aria-label="Tu carrera"><h3>Tu carrera</h3><div class="est-datos" id="finStats"></div><div class="est-mochila" id="finMochila"></div></section>
+    <section class="est-dinero" aria-label="Dinero ganado por fase">
+      <h3>Dinero ganado</h3>
+      <table class="tabla">
+        <thead><tr><th scope="col">Fase</th><th scope="col">Base</th><th scope="col">Animales</th><th scope="col">Sin golpes</th><th scope="col">Mochila</th><th scope="col">Total</th></tr></thead>
+        <tbody id="finTabla"></tbody>
+      </table>
+      <div class="est-total" id="finGuardado"></div>
+    </section>
+    <section class="est-lecciones" aria-label="Lo que aprendiste">
+      <article><b>1.</b> Prepara tu mochila de emergencia <b>antes</b> de la temporada de lluvias.</article>
+      <article><b>2.</b> Si baja un huaico, <b>aléjate del cauce</b> hacia zonas altas.</article>
+      <article><b>3.</b> <b>No regreses</b> cuando el huaico se calma: pueden venir más oleadas.</article>
+    </section>
+    <p class="est-fuentes">Infórmate en INDECI · CENEPRED · SENAMHI</p>
+    <button id="btnOtraVez" class="btn primario est-boton" type="button">Jugar otra vez</button>
+  </section>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

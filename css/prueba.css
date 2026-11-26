@@ -1,0 +1,89 @@
+:root {
+  --fondo: #0b0704;
+  --panel: #17120e;
+  --panel-2: #241b14;
+  --borde: #4a3b2c;
+  --texto: #fff8ee;
+  --texto-2: #e8d9c2;
+  --texto-3: #cdbca2;
+  --ambar: #f2a93b;
+  --verde: #4ade80;
+  --rojo: #ff8a7a;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: Inter, system-ui, sans-serif;
+  min-height: 100vh;
+}
+h1, .calib-num { font-family: 'Space Grotesk', sans-serif; }
+
+.top {
+  display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end;
+  padding: 20px 24px 12px;
+}
+.kicker { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: var(--ambar); }
+h1 { margin: 4px 0 0; font-size: 28px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--borde);
+  background: var(--panel-2); color: var(--texto); font: 700 15px Inter, sans-serif; cursor: pointer;
+}
+.btn.primario { background: var(--ambar); color: #1a120c; border-color: var(--ambar); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-2); }
+
+.grid {
+  display: grid; gap: 16px; padding: 8px 24px 24px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.panel-head, .panel-foot {
+  display: flex; justify-content: space-between; gap: 8px; padding: 9px 14px;
+  background: var(--panel-2); font-size: 13px; font-weight: 600; color: var(--texto-2);
+}
+.panel-foot { font-weight: 700; color: var(--verde); }
+.camara { border: 3px solid var(--ambar); }
+
+.video-wrap { position: relative; aspect-ratio: 4 / 3; background: #120d09; }
+.video-wrap video, .video-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.video-wrap video { transform: scaleX(-1); }
+.calib {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: rgba(11, 7, 4, .55); font-weight: 700; text-align: center;
+}
+.calib[hidden] { display: none; }
+.calib-num { font-size: 96px; color: var(--ambar); line-height: 1; }
+.barra { width: 60%; height: 10px; border-radius: 999px; background: var(--borde); overflow: hidden; }
+.barra div { height: 100%; width: 0; background: var(--ambar); }
+
+.medidor { padding: 14px 16px 4px; }
+.medidor-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--texto-2); margin-bottom: 8px; }
+.medidor-label span:last-child { font-variant-numeric: tabular-nums; color: var(--texto); }
+.pista { position: relative; height: 18px; border-radius: 999px; background: var(--borde); }
+.zona { position: absolute; top: 0; height: 18px; background: #6e5e4c; border-radius: 4px; }
+.pista::before, .pista::after { content: ''; position: absolute; top: -4px; width: 2px; height: 26px; background: var(--ambar); }
+.pista::before { left: var(--entrar-izq, 25%); }
+.pista::after { left: var(--entrar-der, 75%); }
+.aguja {
+  position: absolute; top: -5px; width: 28px; height: 28px; margin-left: -14px; left: 50%;
+  border-radius: 50%; background: var(--texto-3); border: 3px solid var(--fondo); transition: background .1s;
+}
+.aguja.activa { background: var(--verde); }
+.medidor-ejes { display: flex; justify-content: space-between; font-size: 12px; color: var(--texto-3); margin-top: 6px; }
+
+.estado-gesto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 16px; }
+.estado-gesto div { background: var(--panel-2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.etq { font-size: 11px; font-weight: 700; color: var(--texto-3); letter-spacing: .5px; }
+.estado-gesto strong { font-family: 'Space Grotesk', sans-serif; font-size: 17px; }
+.nota { margin: 0 16px 16px; font-size: 13px; line-height: 1.45; color: var(--texto-3); }
+
+#juego { display: block; width: 100%; height: auto; background: #6f6a63; }
+.log { list-style: none; margin: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-height: 120px; }
+.log li { display: flex; justify-content: space-between; color: var(--texto-2); }
+.log li:first-child { color: var(--verde); font-weight: 700; }

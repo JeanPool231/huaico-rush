@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huaico Rush · Prueba de control con la cabeza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/prueba.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <span class="kicker">HUAICO RUSH · HERRAMIENTA DEL EQUIPO</span>
+    <h1>Prueba de control con la cabeza</h1>
+  </div>
+  <div class="acciones">
+    <button id="btnCamara" class="btn primario" type="button">Iniciar cámara</button>
+    <button id="btnCalibrar" class="btn" type="button" disabled>Calibrar (3 s)</button>
+    <label class="toggle"><input id="chkTeclado" type="checkbox"> Simular con teclado (flechas)</label>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="panel camara" aria-label="Cámara y landmarks">
+    <div class="panel-head"><span>MediaPipe · Face Landmarker</span><span id="fps">— FPS</span></div>
+    <div class="video-wrap">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay" width="640" height="480"></canvas>
+      <div id="calibracion" class="calib" hidden>
+        <div class="calib-num" id="calibNum">3</div>
+        <div>Mira al frente y no te muevas</div>
+        <div class="barra"><div id="calibBarra"></div></div>
+      </div>
+    </div>
+    <div class="panel-foot" id="estado" role="status">Presiona «Iniciar cámara» o activa la simulación con teclado.</div>
+  </section>
+
+  <section class="panel" aria-label="Valores en vivo">
+    <div class="panel-head"><span>Valores en vivo</span><span id="origen"></span></div>
+    <div class="medidor">
+      <div class="medidor-label"><span>Inclinación (oreja al hombro)</span><span id="dxVal">—</span></div>
+      <div class="pista" id="pistaDx"><div class="zona" id="zonaDx"></div><div class="aguja" id="agujaDx"></div></div>
+      <div class="medidor-ejes"><span>← izquierda</span><span>recta</span><span>derecha →</span></div>
+    </div>
+    <div class="medidor">
+      <div class="medidor-label"><span>Arriba / abajo (dy)</span><span id="dyVal">—</span></div>
+      <div class="pista" id="pistaDy"><div class="zona" id="zonaDy"></div><div class="aguja" id="agujaDy"></div></div>
+      <div class="medidor-ejes"><span>↓ abajo</span><span>centro</span><span>arriba ↑</span></div>
+    </div>
+    <div class="estado-gesto">
+      <div><span class="etq">Horizontal</span><strong id="estH">—</strong></div>
+      <div><span class="etq">Vertical</span><strong id="estV">—</strong></div>
+      <div><span class="etq">Neutral</span><strong id="neutral">sin calibrar</strong></div>
+    </div>
+    <p class="nota">La zona gris es el margen: el gesto se dispara al pasar el borde exterior y solo se puede repetir después de volver a la zona gris.</p>
+  </section>
+
+  <section class="panel" aria-label="Mini juego de prueba">
+    <div class="panel-head"><span>Mini juego: 3 carriles</span><span id="contador">0 gestos</span></div>
+    <canvas id="juego" width="420" height="260"></canvas>
+    <ol id="log" class="log" aria-label="Últimos gestos"></ol>
+  </section>
+</main>
+
+<script type="module" src="js/prueba-cabeza.js"></script>
+</body>
+</html>

@@ -2,8 +2,8 @@
 // Usan el fondo del barrio (fondo.js) y los mismos personajes del juego (sprites.js).
 
 import { fondoSVG } from './fondo.js';
-import { personajeSVG, perroSVG, gatoSVG } from '../render/sprites.js';
-import { icono } from './iconos.js';
+import { personajeSVG, perroSVG, gatoSVG } from '../render/sprites.js?v=4';
+import { icono } from './iconos.js?v=4';
 import { ARTICULO } from '../game/articulos.js';
 
 const AVISO_ICONO = '<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10 V14"/><path d="M12 17.5 V17.6"/></svg>';
@@ -44,8 +44,13 @@ export function montarIntro(el) {
 
 // ---------- Título ----------
 export function montarTitulo(el) {
-  el.innerHTML = fondoSVG({ dim: 0.12, rayo: true, capa: 'todo' })
-    + grupoPersonaje({ left: 30, top: 236, ancho: 450, alto: 480 });
+  el.innerHTML = fondoSVG({ dim: 0.05, rayo: true, zf: 14 })
+    + `<svg aria-hidden="true" class="abs" width="820" height="720" viewBox="0 0 820 720">
+      <g fill="#201D1C" opacity=".5"><ellipse cx="495" cy="660" rx="113" ry="17"/><ellipse cx="294" cy="617" rx="72" ry="10"/><ellipse cx="645" cy="590" rx="49" ry="9"/></g>
+      <g transform="translate(643 587) scale(-1.48 1.48)">${gatoSVG(0.24, true)}</g>
+      <g transform="translate(294 611) scale(-1.65 1.65)">${perroSVG(0.18, true)}</g>
+      <g transform="translate(483 655) scale(1.6)">${personajeSVG({ sw: -0.9, inclinacion: 0.55 })}</g>
+    </svg>`;
 }
 
 // ---------- Escenas de entrada (antes de la fase 1) ----------
@@ -80,18 +85,18 @@ export function escenaEntrada(n, mochila) {
     <div class="en-corre" aria-hidden="true">¡CORRE!</div>
     ${grupoPersonaje({ left: 320, top: 156, ancho: 560, alto: 544, casco })}
     <div class="en-franja arriba fina">ESCENA 3 · ¡CORRE!</div>
-    <div class="en-franja abajo gestos"><span>↔ Inclina: carril</span><span>↑ Levanta: saltar</span><span>↓ Baja: agacharse</span>${saltar}</div>`;
+    <div class="en-franja abajo gestos"><span>↔ Inclina: carril</span><span>↑ Levanta: saltar</span><span>↓ Deslízate al bajar la cabeza</span>${saltar}</div>`;
 }
 
 // ---------- Refugio (amanecer en la zona alta) ----------
 const POS_ANIMALES = [
-  [500, 642, 1.05, 'perro'], [560, 668, 0.95, 'gato'], [430, 610, 0.9, 'perro'], [720, 668, 0.95, 'gato'], [800, 640, -1.05, 'perro'],
-  [880, 612, 0.85, 'gato'], [950, 650, -1, 'perro'], [370, 580, 0.75, 'gato'], [1040, 600, -0.85, 'perro'], [1110, 640, 0.85, 'gato'],
+  [500, 642, 1.05], [560, 668, 0.95], [430, 610, 0.9], [720, 668, 0.95], [800, 640, -1.05],
+  [880, 612, 0.85], [950, 650, -1], [370, 580, 0.75], [1040, 600, -0.85], [1110, 640, 0.85],
 ];
-export function refugioSVG(animales = 0, { personaje = true } = {}) {
+export function refugioSVG(animales = 0, { personaje = true, rescatados = [] } = {}) {
   const persona = (x, y, color, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${color}"><rect x="-14" y="-62" width="28" height="44" rx="12"/><rect x="-12" y="-22" width="10" height="22" rx="4"/><rect x="2" y="-22" width="10" height="22" rx="4"/><circle cx="0" cy="-74" r="12" fill="#C68A5C" stroke="#6B3F22" stroke-width="2"/></g>`;
-  const anim = POS_ANIMALES.slice(0, Math.min(animales, POS_ANIMALES.length)).map(([x, y, s, tipo]) =>
-    `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})">${tipo === 'gato' ? gatoSVG() : perroSVG()}</g>`).join('');
+  const anim = POS_ANIMALES.slice(0, animales).map(([x, y, s], i) =>
+    `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})">${(rescatados[i] || (i % 2 ? 'gato' : 'perro')) === 'gato' ? gatoSVG() : perroSVG()}</g>`).join('');
   return `<svg class="abs" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Refugio en la cima de un cerro al amanecer, con carpas, gente y los animales rescatados">
   <defs>
     <linearGradient id="rfCielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2440"/><stop offset=".45" stop-color="#4A4E78"/><stop offset=".75" stop-color="#E88A55"/><stop offset="1" stop-color="#F6C27A"/></linearGradient>

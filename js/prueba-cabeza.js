@@ -1,6 +1,7 @@
 // Huaico Rush · página de prueba del control con la cabeza
 // Sirve para ajustar umbrales, probar con compañeros externos y mostrar el código en la exposición.
 
+import { dibujarPersonaje } from './render/sprites.js?v=4';
 import { CONFIG } from './config.js';
 import { HeadTracker } from './vision/headTracker.js?v=2';
 import { Calibrador, DetectorGestos } from './vision/gestures.js';
@@ -58,7 +59,7 @@ const NOMBRES = {
   izquierda: '← Inclinar a la izquierda · carril',
   derecha: 'Inclinar a la derecha → · carril',
   arriba: '↑ Arriba · saltar',
-  abajo: '↓ Abajo · agacharse',
+  abajo: '↓ Abajo · Deslízate',
 };
 
 function registrar(evento) {
@@ -135,18 +136,15 @@ function dibujarJuego(ahora) {
   const cx = (jugador.carril + 0.5) * (w / 3);
   const tSalto = jugador.saltoDesde < 0 ? 1 : (ahora - jugador.saltoDesde) / 600;
   const alto = tSalto < 1 ? Math.sin(Math.PI * tSalto) * 70 : 0;
-  const esc = jugador.agachado ? 0.55 : 1;
+  const duck = jugador.agachado && tSalto >= 1 ? 1 : 0;
   const base = h - 40;
 
   jctx.fillStyle = 'rgba(0,0,0,0.3)';
   jctx.beginPath(); jctx.ellipse(cx, base + 4, 30 * (1 - alto / 200), 8, 0, 0, Math.PI * 2); jctx.fill();
-  const cuerpoH = 70 * esc, y0 = base - alto;
-  jctx.fillStyle = '#3e5684'; jctx.fillRect(cx - 14, y0 - 26 * esc, 28, 26 * esc);
-  jctx.fillStyle = '#f2c230'; jctx.fillRect(cx - 20, y0 - cuerpoH, 40, cuerpoH - 22 * esc);
-  jctx.fillStyle = '#c68a5c'; jctx.beginPath(); jctx.arc(cx, y0 - cuerpoH - 14, 16, 0, Math.PI * 2); jctx.fill();
+  dibujarPersonaje(jctx, cx, base, { sc: 0.38, sw: Math.sin(ahora / 100), saltoP: tSalto < 1 ? tSalto : -1, lift: alto / 0.38, duck });
 
   jctx.fillStyle = '#fff8ee'; jctx.font = '700 14px Inter, sans-serif'; jctx.textAlign = 'center';
-  const texto = alto > 0 ? '¡SALTA!' : jugador.agachado ? 'AGACHADO' : '';
+  const texto = alto > 0 ? '¡SALTA!' : duck ? 'DESLÍZATE' : '';
   if (texto) jctx.fillText(texto, cx, 22);
 }
 

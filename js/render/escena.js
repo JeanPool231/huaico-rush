@@ -7,7 +7,7 @@
 
 import { P, K, CAM } from './proyeccion.js';
 import { PZ, frenteHuaico } from '../game/mundo.js';
-import { dibujarPersonaje, dibujarSprite } from './sprites.js';
+import { dibujarPersonaje, dibujarSprite } from './sprites.js?v=4';
 
 // ---------- utilidades ----------
 const frac = (v) => v - Math.floor(v);
@@ -57,14 +57,14 @@ const PRE = (() => {
 })();
 
 const ETIQUETAS = {
-  roca: 'CAMBIA DE CARRIL', tronco: 'SALTA', barrera: 'AGÁCHATE',
-  auto: 'CAMBIA DE CARRIL', poste: 'SALTA', charco: 'LODO: TE FRENA', cables: 'AGÁCHATE',
+  roca: 'CAMBIA DE CARRIL', tronco: 'SALTA', barrera: 'DESLÍZATE',
+  auto: 'CAMBIA DE CARRIL', poste: 'SALTA', charco: 'LODO: TE FRENA', cables: 'DESLÍZATE',
 };
 // colores de suelo por escenario: [tierra, vereda, borde, pista]
 const PALETAS = {
-  barrio: ['#8C7556', '#B3AA9A', '#E6DED0', '#6F6A63'],
-  carretera: ['#9A6A3E', '#7D6B57', '#F2C230', '#57524C'],
-  noche: ['#5E4E3A', '#8A8274', '#BDB5A6', '#4E4A45'],
+  barrio: ['#96775C', '#C7AF94', '#F0D9B6', '#526066'],
+  carretera: ['#BB7849', '#956F50', '#ECC16E', '#544E4A'],
+  noche: ['#27364D', '#465266', '#B3CBCD', '#485465'],
 };
 
 export class RenderEscena {
@@ -99,25 +99,30 @@ export class RenderEscena {
     const o = this.capaNoche.getContext('2d');
     const ciclo = t % 8;
     const relampago = ciclo < 0.12 || (ciclo > 0.22 && ciclo < 0.3);
-    o.globalCompositeOperation = 'source-over';
-    o.clearRect(0, 0, 1280, 720);
-    o.fillStyle = `rgba(3,5,11,${relampago ? 0.15 : 0.88})`;
-    o.fillRect(0, 0, 1280, 720);
-    o.globalCompositeOperation = 'destination-out';
-    const r = linterna ? 130 : 105;
-    const g = o.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
-    g.addColorStop(0, 'rgba(0,0,0,1)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    o.fillStyle = g;
-    o.beginPath(); o.arc(cx, cy, r, 0, Math.PI * 2); o.fill();
-    const cono = () => { o.beginPath(); o.moveTo(cx - 26, cy + 30); o.lineTo(cx + 26, cy + 30); o.lineTo(cx + 330, 760); o.lineTo(cx - 330, 760); o.closePath(); };
-    if (linterna) {
-      o.filter = 'blur(18px)';
-      o.fillStyle = 'rgba(0,0,0,1)';
-      cono(); o.fill();
-      o.filter = 'none';
+    cx = Math.round(cx);
+    const clave = `${cx}/${cy}/${linterna}/${relampago}`;
+    if (this.ultimaLuz !== clave) {
+      this.ultimaLuz = clave;
+      o.globalCompositeOperation = 'source-over';
+      o.clearRect(0, 0, 1280, 720);
+      o.fillStyle = `rgba(3,5,11,${relampago ? 0.15 : 0.77})`;
+      o.fillRect(0, 0, 1280, 720);
+      o.globalCompositeOperation = 'destination-out';
+      const r = linterna ? 130 : 105;
+      const g = o.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = g;
+      o.beginPath(); o.arc(cx, cy, r, 0, Math.PI * 2); o.fill();
+      if (linterna) {
+        o.filter = 'blur(18px)';
+        o.fillStyle = 'rgba(0,0,0,1)';
+        o.beginPath(); o.moveTo(cx - 26, cy + 30); o.lineTo(cx + 26, cy + 30);
+        o.lineTo(cx + 330, 760); o.lineTo(cx - 330, 760); o.closePath(); o.fill();
+        o.filter = 'none';
+      }
+      o.globalCompositeOperation = 'source-over';
     }
-    o.globalCompositeOperation = 'source-over';
     ctx.fillStyle = 'rgba(10,19,48,0.3)';
     ctx.fillRect(0, 0, 1280, 720);
     ctx.drawImage(this.capaNoche, 0, 0);
@@ -166,13 +171,19 @@ export class RenderEscena {
     poly([[-5.4, 0, -6], [5.4, 0, -6], [5.4, 0, 30], [-5.4, 0, 30]], PAL[1]);
     for (const sx of [-1, 1]) poly([[sx * 4.5, 0, -6], [sx * 4.62, 0, -6], [sx * 4.62, 0, 30], [sx * 4.5, 0, 30]], PAL[2]);
     poly([[-4.5, 0, -6], [4.5, 0, -6], [4.5, 0, 30], [-4.5, 0, 30]], PAL[3]);
+    if (esc === 'barrio') {
+      for (let i = 0; i < 9; i++) {
+        const z = wrap(i * 2 + avance, -6, 12);
+        for (const side of [-1, 1]) line3([[side * 4.62, 0, z], [side * 5.4, 0, z]], '#826F60', 2);
+      }
+    }
     if (esc === 'carretera') {
       // río desbordado a la izquierda
-      poly([[-5.4, 0, -6], [-30, 0, -6], [-30, 0, 30], [-5.4, 0, 30]], '#5E4127');
+      poly([[-5.4, 0, -6], [-30, 0, -6], [-30, 0, 30], [-5.4, 0, 30]], '#506B69');
       poly([[-5.4, 0, -6], [-6.0, 0, -6], [-6.0, 0, 30], [-5.4, 0, 30]], '#7A5A3A');
       for (const xr of [-7.2, -9.6, -12.2, -15]) {
         const pts = []; for (let z = -6; z <= 30; z += 1) pts.push([xr + 0.25 * Math.sin(z * 0.8 + t * 3 + xr), 0.01, z]);
-        line3(pts, '#8E6E48', 3, 0.8, [30, 18], -t * 90 - avance * 40);
+        line3(pts, '#C0CCC0', 4, 0.85, [30, 18], -t * 90 - avance * 40);
       }
       for (const [xr, z0] of PRE.troncosRio) {
         const z = wrap(z0 + avance * 1.3, -6, 12), c = P(xr, 0.05, z), kk = K(xr, 0, z);
@@ -180,6 +191,10 @@ export class RenderEscena {
       }
       // cerro a la derecha
       poly([[5.6, 0, -6], [5.6, 0, 30], [13, 4.5, 30], [13, 4.5, -6]], '#8A5A34', '#5E3A1E', 1);
+      for (let i = 0; i < 5; i++) {
+        const z = wrap(i * 3.6 + avance, -6, 12);
+        poly([[5.62, 0.04, z], [8.8, 2.0, z + 1.7], [11.5, 3.65, z - 1.1], [8.4, 1.74, z - 0.35]], '#A06F46');
+      }
       for (const hh of [1.1, 2.2, 3.3]) { const x = 5.6 + (hh * 7.4) / 4.5; line3([[x, hh, -6], [x, hh, 30]], '#6E4426', 3, 0.8); }
       for (const [x, z0] of PRE.arbustos) {
         const z = wrap(z0 + avance, -6, 12), h = ((x - 5.6) * 4.5) / 7.4;
@@ -192,6 +207,17 @@ export class RenderEscena {
         const xg = sx * 4.85;
         line3([[xg, 0.75, -6], [xg, 0.75, zf(xg) - 0.3]], '#C9CDD1', 5);
         for (let j = 0; j < 10; j++) { const z = wrap(-6 + j * 2 + avance, -6, 14); if (z < zf(xg) - 0.3) line3([[xg, 0, z], [xg, 0.82, z]], '#7A7E82', 4); }
+      }
+    }
+    if (esc === 'noche') {
+      for (let i = 0; i < 6; i++) {
+        const z = wrap(i * 3 + avance, -6, 12);
+        for (const lado of [-1, 1]) {
+          const x = lado * 4.54;
+          if (z > zf(x)) continue;
+          line3([[x, 0, z], [x, 0.54, z]], '#627484', 5);
+          line3([[x, 0.36, z], [x, 0.54, z]], '#FFE495', 6);
+        }
       }
     }
     for (const [x, z0, l] of PRE.streaks) { const z = wrap(z0 + avance, -6, 12); if (z < zf(x) - 0.5) poly([[x, 0, z], [x + 0.08, 0, z], [x + 0.08, 0, z + l], [x, 0, z + l]], '#8A857D', null, 0, 0.55); }
@@ -208,7 +234,7 @@ export class RenderEscena {
       poly(ps, '#4E2F17');
     }
     let frMax = 0; for (const p of fr) frMax = Math.max(frMax, p[1]);
-    this.lodoAlto = frMax;
+    this.lodoAlto = Math.round(frMax / 4) * 4; // redondeado: el degradado se reutiliza entre frames
     add(dPts([[fr[0][0], -60]].concat(fr, [[fr[fr.length - 1][0], -60]]), true), 'LODO');
     for (let b = 0; b < 5; b++) {
       const hb = 3.0 - frac(b / 5 + t / 6) * 3.0;
@@ -216,11 +242,13 @@ export class RenderEscena {
       line3(xs.map((x) => [x, hb + 0.18 * Math.sin(x * 1.3 + hb * 3), zf(x) - hb * 0.25]), col, 5, 0.9);
     }
     line3(xs.map((x) => [x, 0.12 + 0.08 * Math.sin(x * 3), zf(x) - 0.05]), '#C9A77C', 7, 1, [26, 10], -t * 72);
+    line3(xs.map((x) => [x, 0.04, zf(x) - 0.16 - 0.10 * Math.sin(x * 4 + t * 5)]), '#F1D2A2', 3, 0.9, [17, 12, 4, 22], -t * 54);
     for (const rk of PRE.rocks) {
       const u = frac(rk.ph + t / 2), h = 3.0 * (1 - u) + 0.2, z = zf(rk.x) - 0.15 - 0.3 * u;
       const c = P(rk.x, h, z), k = K(rk.x, h, z) * rk.r, rot = rk.ph * 6 + Math.PI * t;
       const ps = rk.sh.map((m, i) => { const a = (i * 2 * Math.PI) / 7 + rot; return [c[0] + Math.cos(a) * k * m, c[1] + Math.sin(a) * k * 0.8 * m]; });
-      add(dPts(ps, true), '#6B6158', '#241D18', 3);
+      add(dPts(ps, true), '#736E67', '#302824', 2);
+      add(dPts([ps[0], ps[1], ps[2], c], true), '#A39582');
     }
     for (const [lx, ph] of [[-5.5, 0], [4.8, 1.7]]) {
       const chh = 1.6 + 0.6 * Math.sin(Math.PI * t + ph), cz = zf(lx) - 0.35, a = ph + (Math.PI * t) / 2, Ln = 1.6;
@@ -249,7 +277,7 @@ export class RenderEscena {
       if (z0 > frenteZ - 0.3) continue;
       let z1 = z0 + 3.9, cut = false;
       if (z1 > frenteZ - 0.05) { z1 = frenteZ - 0.05; cut = true; }
-      const W = d.wall, c = [xm, h / 2, (z0 + z1) / 2];
+      const W = esc === 'noche' ? '#526179' : d.wall, c = [xm, h / 2, (z0 + z1) / 2];
       solid([[[[xi, 0, z0], [xo, 0, z0], [xo, h, z0], [xm, h + r, z0], [xi, h, z0]], W], [[[xi, 0, z1], [xo, 0, z1], [xo, h, z1], [xm, h + r, z1], [xi, h, z1]], W],
         [[[xi, 0, z0], [xi, 0, z1], [xi, h, z1], [xi, h, z0]], mix(W, 0.85)], [[[xo, 0, z0], [xo, 0, z1], [xo, h, z1], [xo, h, z0]], W]], c, '#3A2A1C', 1.2);
       const dz = z0 - 0.02;
@@ -257,6 +285,9 @@ export class RenderEscena {
       const wx = xi + sd * 0.55;
       poly([[wx, 1.2, dz], [wx + sd * 0.9, 1.2, dz], [wx + sd * 0.9, 2.1, dz], [wx, 2.1, dz]], VENTANA, '#F3EBDD', 2);
       poly([[xm - 0.25, h + 0.25, dz], [xm + 0.25, h + 0.25, dz], [xm + 0.25, h + 0.7, dz], [xm - 0.25, h + 0.7, dz]], VENTANA, '#F3EBDD', 1.5);
+      if (esc === 'barrio') {
+        poly([[wx - sd * 0.12, 2.23, dz], [wx + sd * 1.02, 2.23, dz], [wx + sd * 1.12, 2.01, dz - 0.42], [wx - sd * 0.22, 2.01, dz - 0.42]], '#CD6946', '#754330', 1.5);
+      }
       const xw = xi - sd * 0.02;
       for (const zc of [z0 + 1.0, z0 + 2.6]) if (zc + 0.9 < z1) poly([[xw, 1.2, zc], [xw, 1.2, zc + 0.9], [xw, 2.1, zc + 0.9], [xw, 2.1, zc]], VENTANA, '#F3EBDD', 2);
       const zr0 = z0 - 0.3, zr1 = cut ? z1 : z1 + 0.3, oh = 0.35;
@@ -295,6 +326,10 @@ export class RenderEscena {
       if (z > zf(sx) - 0.4) continue;
       const a = P(sx, 0, z), b = P(sx, 4.4, z), k = K(sx, 0, z), cc = P(sx - 0.8 * Math.sign(sx), 4.3, z);
       add(dPts([a, b]), null, '#4A4640', k * 0.14); add(dPts([b, cc]), null, '#4A4640', k * 0.08);
+      if (esc === 'noche') {
+        line3([[sx, 0.7, z], [sx, 1.08, z]], '#FDE095', 8);
+        line3([[sx, 1.18, z], [sx, 1.36, z]], '#A7CACB', 7);
+      }
       add(dEll(cc[0], cc[1], k * 0.18, k * 0.09), '#F7E3A1', '#4A4640', 2);
     }
 
@@ -305,9 +340,9 @@ export class RenderEscena {
       const ox = o.x;
       if (o.kind === 'barrera') {
         const bz = o.z;
-        box(ox - 1.45, ox - 1.22, 0, 1.3, bz, bz + 0.25, '#D9D2C5', '#2A2A2A'); box(ox + 1.22, ox + 1.45, 0, 1.3, bz, bz + 0.25, '#D9D2C5', '#2A2A2A');
-        box(ox - 1.6, ox + 1.6, 1.05, 1.35, bz - 0.02, bz + 0.27, '#2B6CB0', '#14304F');
-        for (let i = 0; i < 6; i++) { const x0 = ox - 1.45 + i * 0.5; poly([[x0, 1.07, bz - 0.03], [x0 + 0.25, 1.07, bz - 0.03], [x0 + 0.37, 1.33, bz - 0.03], [x0 + 0.12, 1.33, bz - 0.03]], '#F3EBDD'); }
+        box(ox - 1.45, ox - 1.22, 0, 2.35, bz, bz + 0.25, '#D9D2C5', '#2A2A2A'); box(ox + 1.22, ox + 1.45, 0, 2.35, bz, bz + 0.25, '#D9D2C5', '#2A2A2A');
+        box(ox - 1.6, ox + 1.6, 2.02, 2.37, bz - 0.02, bz + 0.27, '#D98128', '#402D21');
+        for (let i = 0; i < 6; i++) { const x0 = ox - 1.45 + i * 0.5; poly([[x0, 2.04, bz - 0.03], [x0 + 0.25, 2.04, bz - 0.03], [x0 + 0.37, 2.35, bz - 0.03], [x0 + 0.12, 2.35, bz - 0.03]], '#F3EBDD'); }
       } else if (o.kind === 'tronco') {
         const tz = o.z, r = 0.3, n = 10;
         const ring = (x) => Array.from({ length: n }, (_, i) => [x, r + r * Math.sin((i * 2 * Math.PI) / n), tz + r * Math.cos((i * 2 * Math.PI) / n)]);
@@ -315,6 +350,8 @@ export class RenderEscena {
         for (let i = 0; i < n; i++) faces.push([[A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]], '#7A4E2D']);
         faces.push([A, '#C9935C'], [B, '#C9935C']);
         solid(faces, [ox, r, tz], '#2E1B0C', 2);
+        line3([[ox - 0.92, 0.47, tz - 0.2], [ox - 0.4, 0.50, tz - 0.18], [ox + 0.72, 0.46, tz - 0.22]], '#CB9761', 3);
+        line3([[ox + 0.55, 0.46, tz], [ox + 0.82, 0.72, tz + 0.12]], '#66452C', 7);
       } else if (o.kind === 'auto') {
         // auto varado y embarrado
         const z = o.z;
@@ -324,6 +361,8 @@ export class RenderEscena {
         poly([[ox - 1.0, 0.25, z - 0.01], [ox + 1.0, 0.25, z - 0.01], [ox + 1.0, 0.52, z - 0.01], [ox - 1.0, 0.52, z - 0.01]], '#5A3A1E', null, 0, 0.85);
         poly([[ox - 0.95, 0.6, z - 0.02], [ox - 0.68, 0.6, z - 0.02], [ox - 0.68, 0.76, z - 0.02], [ox - 0.95, 0.76, z - 0.02]], '#FFE9A8');
         poly([[ox + 0.68, 0.6, z - 0.02], [ox + 0.95, 0.6, z - 0.02], [ox + 0.95, 0.76, z - 0.02], [ox + 0.68, 0.76, z - 0.02]], '#FFE9A8');
+        box(ox - 0.53, ox + 0.53, 1.55, 1.69, z + 0.83, z + 1.12, '#E7B03C', '#4A3B28');
+        line3([[ox - 0.42, 0.69, z - 0.04], [ox + 0.42, 0.69, z - 0.04]], '#272F35', 5);
         for (const wx of [ox - 1.02, ox + 1.02]) for (const wzz of [z + 0.45, z + 1.95]) { const c = P(wx, 0.25, wzz), k = K(wx, 0.25, wzz); add(dEll(c[0], c[1], k * 0.1, k * 0.24), '#151210', '#000', 1); }
       } else if (o.kind === 'poste') {
         // poste de luz caído atravesado en el carril
@@ -333,6 +372,7 @@ export class RenderEscena {
         for (let i = 0; i < n; i++) faces.push([[A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]], '#9A9C9E']);
         faces.push([A, '#C9CBCD'], [B, '#C9CBCD']);
         solid(faces, [ox, r, tz], '#2A2A2A', 2);
+        for (const dx of [-0.9, -0.7, 0.8]) line3([[ox + dx, 0.1, tz - r], [ox + dx, 0.34, tz], [ox + dx, 0.2, tz + r]], '#F6C54F', 5);
         const lp = P(ox + 1.6, 0.25, tz), lk = K(ox + 1.6, 0.25, tz);
         add(dEll(lp[0], lp[1], lk * 0.22, lk * 0.14), '#F7E3A1', '#4A4640', 2);
         line3([[ox - 1.45, 0.3, tz], [ox - 2.1, 0.02, tz + 0.5]], '#1A1A1A', 2);
@@ -340,30 +380,33 @@ export class RenderEscena {
         const ps = []; for (let i = 0; i < 18; i++) { const a = (i * Math.PI) / 9; ps.push([ox + Math.cos(a) * 1.25 * (1 + 0.12 * Math.sin(i * 2.3)), 0.01, o.z + Math.sin(a) * 0.75]); }
         poly(ps, '#4A2E17', '#2A180B', 2, 0.95);
         const rp = []; for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8; rp.push([ox + Math.cos(a) * 0.6, 0.02, o.z + Math.sin(a) * 0.35]); }
-        poly(rp, null, '#8A6A45', 2, 0.8);
+        poly(rp, null, '#CDA783', 3, 0.9);
+        line3([[ox - 0.82, 0.03, o.z], [ox - 0.65, 0.03, o.z - 0.18], [ox - 0.3, 0.03, o.z - 0.22]], '#C3CCCC', 3);
       } else if (o.kind === 'cables') {
-        // cables de luz caídos con chispas: hay que agacharse
+        // cables de luz caídos con chispas: hay que deslizarse
         const cz = o.z;
-        for (const sx of [-1, 1]) line3([[ox + sx * 1.55, 0, cz], [ox + sx * 1.55, 2.2, cz]], '#2E2A26', 6);
-        for (const dh of [0, 0.15]) line3(Array.from({ length: 13 }, (_, i) => { const u = -1 + i / 6; return [ox + u * 1.55, 1.45 + dh - 0.32 * (1 - u * u), cz]; }), '#141210', 3);
+        for (const sx of [-1, 1]) line3([[ox + sx * 1.55, 0, cz], [ox + sx * 1.55, 2.65, cz]], '#2E2A26', 6);
+        for (const dh of [0, 0.15]) line3(Array.from({ length: 13 }, (_, i) => { const u = -1 + i / 6; return [ox + u * 1.55, 2.40 + dh - 0.38 * (1 - u * u), cz]; }), dh ? '#ADB5B6' : '#201E26', dh ? 2 : 5);
         for (const sxp of [-0.6, 0.7]) {
-          const sp = P(ox + sxp, 1.15, cz), kk = K(ox + sxp, 1.15, cz), s = kk * (0.25 + 0.1 * Math.sin(t * 30 + sxp));
+          const sp = P(ox + sxp, 2.09, cz), kk = K(ox + sxp, 2.09, cz), s = kk * (0.25 + 0.1 * Math.sin(t * 30 + sxp));
           add(dEll(sp[0], sp[1], kk * 0.13, kk * 0.13), '#FFE27A', '#F2A93B', 2);
           add(`M${(sp[0] - s).toFixed(0)} ${(sp[1] - s * 0.7).toFixed(0)}L${(sp[0] + s).toFixed(0)} ${(sp[1] + s * 0.7).toFixed(0)}M${(sp[0] + s).toFixed(0)} ${(sp[1] - s * 0.7).toFixed(0)}L${(sp[0] - s).toFixed(0)} ${(sp[1] + s * 0.7).toFixed(0)}`, null, '#FFE27A', 2.5);
         }
       } else {
         const sh = PRE.rockShape, n = 7, faces = [];
         const v = (p) => [ox + p[0], p[1], o.z + p[2]];
-        for (let a = 0; a < 2; a++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push([[v(sh[a][i]), v(sh[a][j]), v(sh[a + 1][j]), v(sh[a + 1][i])], '#7A7068']); }
-        faces.push([sh[2].map(v), '#7A7068']);
+        for (let a = 0; a < 2; a++) for (let i = 0; i < n; i++) { const j = (i + 1) % n; faces.push([[v(sh[a][i]), v(sh[a][j]), v(sh[a + 1][j]), v(sh[a + 1][i])], '#657580']); }
+        faces.push([sh[2].map(v), '#A4AFAC']);
         solid(faces, [ox, 0.5, o.z], '#2A231E', 2.5);
       }
-      if ((est.etiquetas || o.etiqueta) && o.z < 3.4 && o.z > -4) { const p = P(ox, 1.7, o.z); etiquetas.push({ x: p[0], y: p[1], text: ETIQUETAS[o.kind] }); }
+      if ((est.etiquetas || o.etiqueta) && o.z < 3.4 && o.z > -4) { const p = P(ox, o.kind === 'cables' || o.kind === 'barrera' ? 2.65 : 1.7, o.z); etiquetas.push({ x: p[0], y: p[1], text: ETIQUETAS[o.kind] }); }
     };
     for (const o of obs) if (o.z >= PZ) dibujarObs(o);
     L = front;
     for (const o of obs) if (o.z < PZ) dibujarObs(o);
-    for (const [x0, y0, l] of PRE.rain) { const y = ((y0 + t * 760) % 760) - 20; add('M' + x0.toFixed(0) + ' ' + y.toFixed(0) + 'l' + (-l * 0.3).toFixed(0) + ' ' + l.toFixed(0), null, '#DCE6EE', 1.5, 0.35); }
+    const lluvia = PRE.rain.map(([x, y, l]) =>
+      `M${Math.round(x)} ${Math.round((y + t * 760) % 760 - 20)}l${Math.round(-l * 0.3)} ${Math.round(l)}`).join('');
+    add(lluvia, null, '#DCE6EE', 1.5, 0.32);
 
     // ---------- pintar ----------
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -378,26 +421,46 @@ export class RenderEscena {
       if (z > zf(x) - 0.4) continue;
       const g = P(x, 0, z), k = K(x, 0, z);
       this._sombra(g[0], g[1], k * 0.45, k * 0.14);
-      dibujarSprite(ctx, i % 3 === 1 ? 'gato' : 'perro', g[0], g[1], (k * 0.72) / 58);
+      dibujarSprite(ctx, est.rescatados?.[i] || (i % 3 === 1 ? 'gato' : 'perro'), g[0], g[1], (k * 0.82) / 58, false, j.quieto ? t : j.runT + i, !j.quieto);
       if (i === est.seguidores - 1 && est.extra > 0) this._burbuja(g[0], g[1] - k * 0.95, '+' + est.extra);
     }
 
     // objetos detrás del personaje
     const items = est.items.filter((it) => it.z > -6.5 && it.z < zf(it.x) - 0.6);
-    for (const it of items) if (it.z >= PZ) this._item(it);
+    for (const it of items) if (it.z >= PZ) this._item(it, t);
 
     // personaje
     const base = P(j.x, 0, PZ), pk = K(j.x, 0, PZ), sc = (pk * 2.1) / 250;
     const ph = (2 * Math.PI * j.runT) / 0.5;
     const enSalto = j.saltoP >= 0 && j.saltoP <= 1;
     const lift = enSalto ? Math.sin(Math.PI * j.saltoP) * 75 : 0;
-    const sw = j.golpe ? 0.2 : j.quieto ? 0 : Math.sin(ph) * (1 - j.duck * 0.7);
-    const bob = enSalto || j.quieto ? 0 : Math.abs(Math.sin(ph)) * 6;
+    const sw = j.golpe ? 0.2 : j.quieto ? 0 : Math.sin(ph);
     const shK = 1 - (lift / 75) * 0.35;
     this._sombra(base[0], base[1], 62 * sc * shK, 17 * sc * shK, 0.32);
+    if (j.duck > 0.02) {
+      ctx.save();
+      ctx.translate(base[0], base[1]);
+      ctx.scale(sc * j.duck, sc * j.duck);
+      ctx.fillStyle = '#69442D';
+      ctx.beginPath();
+      ctx.moveTo(14, -1); ctx.quadraticCurveTo(30, -13, 77, -16);
+      ctx.quadraticCurveTo(43, -4, 18, 3); ctx.fill();
+      for (let i = 0; i < 4; i++) {
+        const u = frac(t * 3 + i / 4);
+        ctx.beginPath(); ctx.ellipse(29 + 49 * u, -4 - 42 * u * (1 - u) - i * 2, 6 - 3 * u, 3, -0.3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     // parpadeo mientras es invulnerable
     if (!(j.invulnerable && Math.floor(t * 12) % 2 === 0)) {
-      dibujarPersonaje(ctx, base[0], base[1], { sc, sw, lift, bob, duck: j.duck, golpe: j.golpe, casco: j.casco });
+      if (j.golpe) { // halo rojo: golpe legible además del parpadeo (ctx.filter es muy caro por frame)
+        const cy = base[1] - (lift + 150) * sc, r = 190 * sc;
+        const g = ctx.createRadialGradient(base[0], cy, r * 0.2, base[0], cy, r);
+        g.addColorStop(0, 'rgba(255,90,70,0.55)'); g.addColorStop(1, 'rgba(255,90,70,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(base[0], cy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      dibujarPersonaje(ctx, base[0], base[1], { ...j, sc, sw, lift });
     }
     if (est.frenado) {
       // salpicadura de lodo en las botas
@@ -408,7 +471,7 @@ export class RenderEscena {
     }
 
     // objetos delante del personaje
-    for (const it of items) if (it.z < PZ) this._item(it);
+    for (const it of items) if (it.z < PZ) this._item(it, t);
 
     this._pintar(front);
 
@@ -442,9 +505,12 @@ export class RenderEscena {
       ctx.globalAlpha = s.o;
       if (s.f) {
         if (s.f === 'LODO') {
-          const g = ctx.createLinearGradient(0, -60, 0, this.lodoAlto);
-          g.addColorStop(0, '#140A04'); g.addColorStop(0.55, '#3A2210'); g.addColorStop(1, '#6B4325');
-          ctx.fillStyle = g;
+          if (this._lodoClave !== this.lodoAlto) { // el degradado solo cambia si cambia la altura
+            const g = ctx.createLinearGradient(0, -60, 0, this.lodoAlto);
+            g.addColorStop(0, '#140A04'); g.addColorStop(0.55, '#3A2210'); g.addColorStop(1, '#6B4325');
+            this._lodo = g; this._lodoClave = this.lodoAlto;
+          }
+          ctx.fillStyle = this._lodo;
         } else ctx.fillStyle = s.f;
         ctx.fill(path);
       }
@@ -467,7 +533,7 @@ export class RenderEscena {
     ctx.globalAlpha = 1;
   }
 
-  _item(it) {
+  _item(it, t) {
     const ctx = this.ctx;
     const g = P(it.x, 0, it.z), k = K(it.x, 0, it.z);
     const esKit = it.kind === 'botiquin';
@@ -478,7 +544,7 @@ export class RenderEscena {
     ctx.beginPath(); ctx.ellipse(g[0], g[1], k * 0.85, k * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
     const c = P(it.x, esKit ? 0.45 + 0.08 * Math.sin(it.z * 3) : 0, it.z);
-    dibujarSprite(ctx, it.kind, c[0], c[1], esKit ? (k * 0.7) / 60 : (k * 0.78) / 60);
+    dibujarSprite(ctx, it.kind, c[0], c[1], esKit ? (k * 0.7) / 60 : (k * 0.88) / 60, false, t + it.x);
     if (!esKit) {
       ctx.fillStyle = '#F2A93B'; ctx.strokeStyle = '#2A1D10'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(c[0], c[1] - k * 1.05, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();

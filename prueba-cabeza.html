@@ -6,7 +6,8 @@
 <title>Huaico Rush · Prueba de control con la cabeza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/prueba.css">
+<link rel="stylesheet" href="css/camara.css?v=2">
+<link rel="stylesheet" href="css/prueba.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -22,16 +23,15 @@
 </header>
 
 <main class="grid">
-  <section class="panel camara" aria-label="Cámara y landmarks">
+  <section class="panel camara" aria-label="Cámara y guías faciales">
     <div class="panel-head"><span>MediaPipe · Face Landmarker</span><span id="fps">— FPS</span></div>
-    <div class="video-wrap">
+    <div class="vista-camara">
       <video id="video" playsinline muted></video>
-      <canvas id="overlay" width="640" height="480"></canvas>
-      <div id="calibracion" class="calib" hidden>
-        <div class="calib-num" id="calibNum">3</div>
-        <div>Mira al frente y no te muevas</div>
-        <div class="barra"><div id="calibBarra"></div></div>
-      </div>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+    </div>
+    <div id="calibracion" class="calib" hidden>
+      <div class="calib-cuenta">Mira al frente y mantén la cabeza quieta <strong class="calib-num" id="calibNum">3</strong></div>
+      <div class="barra"><div id="calibBarra"></div></div>
     </div>
     <div class="panel-foot" id="estado" role="status">Presiona «Iniciar cámara» o activa la simulación con teclado.</div>
   </section>
@@ -63,6 +63,6 @@
   </section>
 </main>
 
-<script type="module" src="js/prueba-cabeza.js"></script>
+<script type="module" src="js/prueba-cabeza.js?v=2"></script>
 </body>
 </html>

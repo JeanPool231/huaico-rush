@@ -154,6 +154,7 @@ export class HeadTracker {
     this.activo = false;
     if (this.stream) this.stream.getTracks().forEach((tr) => tr.stop());
     this.stream = null;
+    this.video.srcObject = null;
     if (this.landmarker) this.landmarker.close();
     this.landmarker = null;
   }

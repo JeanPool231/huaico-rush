@@ -1,13 +1,14 @@
 // Huaico Rush · programa principal (máquina de estados + bucle del juego)
 //
-//   intro → inicio → (cámara) calibrando → tienda → entrada → carrera ⇄ calma → refugio → fin → tienda …
-//                  → (teclado) ─────────→ tienda
+//   intro → inicio → (cámara) encuadrando → calibrando → tienda → entrada → carrera ⇄ calma → refugio → fin → tienda …
+//                  → (teclado) ───────────────────────→ tienda
 //
 // El control con la cabeza y el teclado llaman a las mismas acciones.
 
 import { CONFIG } from './config.js';
-import { HeadTracker } from './vision/headTracker.js';
+import { HeadTracker } from './vision/headTracker.js?v=2';
 import { Calibrador, DetectorGestos } from './vision/gestures.js';
+import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=2';
 import { Carrera } from './game/carrera.js';
 import { Tienda, articulosPuesto } from './game/tienda.js';
 import { ARTICULO } from './game/articulos.js';
@@ -25,8 +26,14 @@ const render = new RenderEscena(ctx);
 const hud = new Hud(CONFIG.juego);
 const calibrador = new Calibrador(CONFIG.calibracion);
 const detector = new DetectorGestos(CONFIG.gestos);
+const video = $('video');
+const guiaHud = $('hudGuia').getContext('2d');
+const vistaCalibracion = $('calibVista').getContext('2d');
+const btnCalibrar = $('btnCalibrar');
+const calibEstado = $('calibEstado');
+const segundosCalibracion = CONFIG.calibracion.duracionMs / 1000;
+for (const vista of document.querySelectorAll('.vista-camara')) vista.classList.toggle('espejo', CONFIG.camara.espejo);
 
-// 'intro' | 'inicio' | 'calibrando' | 'tienda' | 'entrada' | 'carrera' | 'pausa' | 'refugio' | 'fin'
 let estado = 'intro';
 let carrera = new Carrera(CONFIG.juego);
 let tienda = null; // tienda inicial
@@ -258,6 +265,7 @@ const enMenu = () => estado === 'tienda' || estado === 'entrada' || estado === '
 
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
+  if (k === ' ' && e.target === btnCalibrar) return;
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (estado === 'intro') { irTitulo(); return; }
@@ -285,20 +293,32 @@ $('stage').addEventListener('click', (e) => {
 });
 
 // ---------- cámara ----------
-function alFrame({ pose, fps, t }) {
+function alFrame({ landmarks, pose, fps, t }) {
   hud.fps(fps + ' FPS');
+  if (estado === 'encuadrando' || estado === 'calibrando') {
+    dibujarCamara(vistaCalibracion, video, pose ? landmarks : null, { imagen: true });
+  }
+  if (estado === 'encuadrando') {
+    btnCalibrar.disabled = !pose;
+    mostrarAvisoCalibracion(calibEstado, pose);
+    return;
+  }
   if (estado === 'calibrando') {
     const r = calibrador.agregar(pose, t);
-    $('calibNum').textContent = Math.max(1, Math.ceil(3 - r.progreso * 3));
+    $('calibNum').textContent = Math.max(1, Math.ceil(segundosCalibracion * (1 - r.progreso)));
     $('calibBarra').style.width = r.progreso * 100 + '%';
-    $('calibEstado').textContent = !pose ? 'No se ve tu cara: acércate a la cámara.' : !r.estable ? 'Te moviste: empezamos de nuevo.' : '';
+    mostrarAvisoCalibracion(calibEstado, pose, r);
     if (r.listo) { detector.fijarNeutral(r.neutral); abrirTienda(); }
     return;
   }
   const r = detector.actualizar(pose);
+  if (estado === 'carrera' || estado === 'pausa') {
+    dibujarCamara(guiaHud, video, pose ? landmarks : null, { gesto: r?.estado });
+    if (!pose) hud.gesto('No se detecta tu rostro');
+  }
   if (!r) return;
-  for (const ev of r.eventos) { accion(ev); if (TEXTO_GESTO[ev]) hud.gesto(TEXTO_GESTO[ev]); }
-  if (r.estado.h === 'centro' && r.estado.v === 'centro') hud.gesto('Cabeza al centro');
+  for (const ev of r.eventos) accion(ev);
+  hud.gesto(TEXTO_GESTO[r.eventos.at(-1)] || TEXTO_GESTO[r.estado.v] || TEXTO_GESTO[r.estado.h] || 'Cabeza al centro');
   const agachado = r.estado.agachado && estado === 'carrera' && !carrera.calma;
   if (agachadoCabeza !== agachado) { agachadoCabeza = agachado; actualizarAgachado(); }
 }
@@ -307,18 +327,32 @@ $('btnCamara').addEventListener('click', async () => {
   $('btnCamara').disabled = true;
   $('btnTeclado').disabled = true;
   try {
-    tracker = new HeadTracker($('video'), { onFrame: alFrame, onEstado: (txt) => { $('estadoInicio').textContent = txt; } });
+    tracker = new HeadTracker(video, { onFrame: alFrame, onEstado: (txt) => { $('estadoInicio').textContent = txt; } });
     await tracker.iniciar();
     usaCamara = true;
-    estado = 'calibrando';
-    calibrador.reiniciar();
+    estado = 'encuadrando';
+    calibEstado.textContent = 'Buscando tu rostro…';
     mostrar('pantallaCalibracion');
+    $('calibTitulo').focus();
   } catch (err) {
+    tracker?.detener();
+    tracker = null;
     console.error(err);
     $('estadoInicio').textContent = 'No se pudo usar la cámara (' + (err && err.message ? err.message : err) + '). Puedes jugar con teclado.';
     $('btnCamara').disabled = false;
     $('btnTeclado').disabled = false;
   }
+});
+
+btnCalibrar.addEventListener('click', () => {
+  if (estado !== 'encuadrando' || btnCalibrar.disabled) return;
+  estado = 'calibrando';
+  calibrador.reiniciar();
+  btnCalibrar.hidden = true;
+  $('calibNum').textContent = Math.ceil(segundosCalibracion);
+  $('calibBarra').style.width = '0%';
+  $('calibProgreso').hidden = false;
+  calibEstado.textContent = '';
 });
 
 $('btnTeclado').addEventListener('click', () => { usaCamara = false; abrirTienda(); });
@@ -360,7 +394,7 @@ function paso(dt, segundos = ahoraS + dt) {
   }
 
   // el canvas del juego solo se dibuja cuando se ve
-  if (estado === 'carrera' || estado === 'pausa' || estado === 'calibrando' || estado === 'tienda') {
+  if (estado === 'carrera' || estado === 'pausa' || estado === 'encuadrando' || estado === 'calibrando' || estado === 'tienda') {
     render.dibujar(carrera.estadoRender());
     if (estado === 'carrera' || estado === 'pausa') hud.actualizar(carrera);
   }

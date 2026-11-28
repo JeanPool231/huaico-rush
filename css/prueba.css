@@ -50,16 +50,10 @@ h1 { margin: 4px 0 0; font-size: 28px; }
 .panel-foot { font-weight: 700; color: var(--verde); }
 .camara { border: 3px solid var(--ambar); }
 
-.video-wrap { position: relative; aspect-ratio: 4 / 3; background: #120d09; }
-.video-wrap video, .video-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.video-wrap video { transform: scaleX(-1); }
-.calib {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  background: rgba(11, 7, 4, .55); font-weight: 700; text-align: center;
-}
-.calib[hidden] { display: none; }
-.calib-num { font-size: 96px; color: var(--ambar); line-height: 1; }
-.barra { width: 60%; height: 10px; border-radius: 999px; background: var(--borde); overflow: hidden; }
+.calib { padding: 10px 14px; font-weight: 700; }
+.calib-cuenta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.calib-num { font-size: 26px; color: var(--ambar); line-height: 1; }
+.barra { height: 10px; border-radius: 999px; background: var(--borde); overflow: hidden; }
 .barra div { height: 100%; width: 0; background: var(--ambar); }
 
 .medidor { padding: 14px 16px 4px; }

@@ -59,8 +59,7 @@ strong.grande { font-size: 28px; }
 .hud-camara { position: absolute; right: 16px; bottom: 16px; width: 250px; background: var(--panel-solido); border: 3px solid var(--ambar); border-radius: 12px; overflow: hidden; }
 .hud-camara .cab, .hud-camara .pie { display: flex; justify-content: space-between; padding: 7px 12px; font-size: 12px; font-weight: 600; color: var(--texto-2); background: var(--panel-2); }
 .hud-camara .pie { font-size: 13px; font-weight: 700; color: var(--verde); }
-.hud-camara .video { height: 140px; background: #120d09; }
-.hud-camara video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.hud-camara .vista-camara { height: 140px; }
 
 .banner {
   position: absolute; left: 0; right: 0; top: 96px; text-align: center; font-size: 40px; font-weight: 700; color: var(--ambar);
@@ -96,7 +95,9 @@ strong.grande { font-size: 28px; }
 .ayuda b { color: var(--texto); }
 .estado { font-weight: 700; color: var(--verde) !important; min-height: 1.5em; }
 
-.calib .num { font-size: 120px; line-height: 1; color: var(--ambar); }
+.calib .vista-camara { width: min(100%, 480px); align-self: center; border-radius: 12px; }
+.calib-cuenta { display: flex; gap: 12px; align-items: center; justify-content: center; margin-bottom: 8px; }
+.calib .num { font-size: 34px; line-height: 1; color: var(--ambar); }
 .barra { height: 12px; border-radius: 999px; background: var(--borde); overflow: hidden; }
 .barra div { height: 100%; width: 0; background: var(--ambar); }
 

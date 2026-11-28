@@ -1,7 +1,7 @@
 // Huaico Rush · HUD (capa HTML sobre el canvas)
 
-import { icono } from './ui/iconos.js?v=5';
-import { ARTICULO } from './game/articulos.js?v=5';
+import { icono } from './ui/iconos.js?v=7';
+import { ARTICULO } from './game/articulos.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

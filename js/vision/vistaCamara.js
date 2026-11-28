@@ -1,4 +1,4 @@
-import { LM } from './headTracker.js?v=5';
+import { LM } from './headTracker.js?v=7';
 
 export function dibujarCamara(ctx, video, landmarks, { imagen = false, malla = false, gesto } = {}) {
   const { videoWidth: ancho, videoHeight: alto } = video;

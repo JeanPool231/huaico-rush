@@ -1,11 +1,11 @@
 // Huaico Rush · página de prueba del control con la cabeza
 // Sirve para ajustar umbrales, probar con compañeros externos y mostrar el código en la exposición.
 
-import { dibujarPersonaje } from './render/sprites.js?v=5';
-import { CONFIG } from './config.js?v=5';
-import { HeadTracker } from './vision/headTracker.js?v=5';
-import { Calibrador, DetectorGestos } from './vision/gestures.js?v=5';
-import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=5';
+import { dibujarPersonaje } from './render/sprites.js?v=7';
+import { CONFIG } from './config.js?v=7';
+import { HeadTracker } from './vision/headTracker.js?v=7';
+import { Calibrador, DetectorGestos } from './vision/gestures.js?v=7';
+import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');

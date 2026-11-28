@@ -6,8 +6,8 @@
 <title>Huaico Rush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/camara.css?v=5">
-<link rel="stylesheet" href="css/juego.css?v=5">
+<link rel="stylesheet" href="css/camara.css?v=7">
+<link rel="stylesheet" href="css/juego.css?v=7">
 </head>
 <body>
 <div id="stage">
@@ -76,7 +76,10 @@
         <button id="btnTeclado" class="btn" type="button">Jugar con teclado</button>
       </div>
     </div>
-    <button id="btnReiniciarDinero" class="btn-texto" type="button">Reiniciar el dinero guardado</button>
+    <div class="botones-texto">
+      <button id="btnSonido" class="btn-texto" type="button" aria-pressed="true">Sonido: sí (M)</button>
+      <button id="btnReiniciarDinero" class="btn-texto" type="button">Reiniciar el dinero guardado</button>
+    </div>
     <p class="fuentes">Datos de prevención: INDECI · CENEPRED · SENAMHI</p>
   </section>
 
@@ -250,6 +253,6 @@
   <div id="fundido" aria-hidden="true"></div>
 </div>
 
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>

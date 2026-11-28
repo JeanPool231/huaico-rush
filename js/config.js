@@ -82,7 +82,7 @@ export const CONFIG = {
   },
 
   tienda: {
-    dineroInicial: 0, // la primera vez (luego se guarda lo que ganes)
+    dineroInicial: 60, // la primera vez (luego se guarda lo que ganes)
     capacidad: 3,
     multiplicadorPuesto: 1.5,
     articulosPuesto: 3,

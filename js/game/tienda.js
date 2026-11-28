@@ -1,7 +1,7 @@
 // Huaico Rush · lógica de la tienda inicial y del puesto de abastecimiento (sin DOM).
 // La mochila es una lista de espacios: [{ id: 'casco', usado: false }, ...]
 
-import { ARTICULOS, ARTICULO } from './articulos.js?v=5';
+import { ARTICULOS, ARTICULO } from './articulos.js?v=7';
 
 export class Tienda {
   /**

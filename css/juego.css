@@ -490,3 +490,10 @@ strong.grande { font-size: 28px; }
 .cortina-num { font: 700 18px 'Space Grotesk', sans-serif; letter-spacing: 4px; color: rgba(255, 248, 238, .8); }
 .cortina-titulo { font: italic 900 96px/1 'Space Grotesk', sans-serif; letter-spacing: -3px; color: var(--texto); text-shadow: 0 6px 0 rgba(0, 0, 0, .25); }
 .cortina-lema { font-size: 20px; font-weight: 600; color: rgba(255, 248, 238, .9); }
+
+/* sin fuente, no se muestra la línea */
+#sabiasFuente:empty, #sabiasGrandeFuente:empty { display: none; }
+
+/* Portada: botones de sonido y de dinero, juntos abajo a la derecha */
+.titulo .botones-texto { position: absolute; z-index: 1; right: 26px; bottom: 20px; display: flex; gap: 8px; }
+.titulo .botones-texto .btn-texto { position: static; }

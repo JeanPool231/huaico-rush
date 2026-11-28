@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huaico Rush · Opciones de música</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --fondo: #0b0704; --panel: #1e1610; --panel2: #2c2118; --texto: #fff8ee; --suave: #c9b8a2; --ambar: #f2a93b; --borde: #4a3828; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 48px; }
+  h1 { font: italic 900 40px/1 'Space Grotesk', sans-serif; letter-spacing: -1px; margin: 0 0 8px; }
+  h1 span { color: var(--ambar); }
+  .intro { color: var(--suave); max-width: 760px; margin: 0 0 20px; }
+  .barra { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 16px; margin-bottom: 24px; }
+  .barra label { display: flex; align-items: center; gap: 10px; color: var(--suave); }
+  .barra input { accent-color: var(--ambar); width: 160px; }
+  #ahora { margin-left: auto; font-weight: 600; }
+  #ahora b { color: var(--ambar); }
+  .grilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .escenario h2 { font: 700 22px 'Space Grotesk', sans-serif; margin: 0 0 4px; }
+  .escenario .sub { color: var(--suave); font-size: 14px; margin: 0 0 12px; }
+  .franja { height: 6px; border-radius: 6px; margin-bottom: 12px; }
+  .barrio .franja { background: linear-gradient(90deg, #6b8a9a, #cd6946); }
+  .carretera .franja { background: linear-gradient(90deg, #e8894a, #6b2f1a); }
+  .noche .franja { background: linear-gradient(90deg, #2a3a55, #0d1320); border: 1px solid #3a4a66; }
+  .tema { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; transition: border-color .2s, background .2s; }
+  .tema.sonando { border-color: var(--ambar); background: var(--panel2); box-shadow: 0 0 0 3px rgba(242, 169, 59, .18); }
+  .tema .cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .tema h3 { margin: 0; font-size: 18px; }
+  .tema .bpm { color: var(--suave); font-size: 13px; white-space: nowrap; }
+  .tema p { margin: 0; color: var(--suave); font-size: 14px; }
+  .tema button { align-self: flex-start; margin-top: 4px; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid #ffda8a; background: var(--ambar); color: #1a120c; font: 700 15px Inter, sans-serif; cursor: pointer; }
+  .tema.sonando button { background: transparent; color: var(--ambar); border-color: var(--ambar); }
+  .tema button:focus-visible { outline: 3px solid #fff8ee; outline-offset: 2px; }
+  .nota { margin-top: 24px; color: var(--suave); font-size: 14px; }
+  @media (max-width: 900px) { .grilla { grid-template-columns: 1fr; } #ahora { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>HUAICO <span>RUSH</span> · música</h1>
+  <p class="intro">Tres opciones para cada escenario. Todas las genera el navegador en el momento, sin archivos de audio. Escúchalas, elige una por escenario y la conectamos al juego.</p>
+
+  <div class="barra">
+    <label>Volumen <input id="volumen" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    <span id="ahora" role="status">Nada sonando · <kbd>Esc</kbd> detiene</span>
+  </div>
+
+  <div class="grilla" id="grilla"></div>
+
+  <p class="nota">Cada tema es un bucle de 4 compases que se repite. El tempo (BPM) se puede subir en cada fase para que la música acompañe la velocidad del juego.</p>
+</main>
+
+<script type="module">
+  import { Musica } from './js/audio/musica.js?v=7';
+  import { TEMAS } from './js/audio/temas.js?v=7';
+
+  const ESCENARIOS = {
+    barrio: { titulo: 'El barrio', sub: 'Fases 1 a 3 · día nublado, se aprenden los gestos' },
+    carretera: { titulo: 'La carretera', sub: 'Fases 4 a 6 · atardecer, más velocidad' },
+    noche: { titulo: 'La noche', sub: 'Fases 7 a 9 · sin luz, el tramo más tenso' },
+  };
+
+  const grilla = document.getElementById('grilla');
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  grilla.innerHTML = Object.entries(TEMAS).map(([clave, temas]) => `
+    <section class="escenario ${clave}" aria-labelledby="t-${clave}">
+      <div class="franja"></div>
+      <h2 id="t-${clave}">${ESCENARIOS[clave].titulo}</h2>
+      <p class="sub">${ESCENARIOS[clave].sub}</p>
+      ${temas.map((t, i) => `
+        <article class="tema" data-id="${t.id}">
+          <div class="cab"><h3>${i + 1}. ${esc(t.nombre)}</h3><span class="bpm">${t.bpm} BPM</span></div>
+          <p>${esc(t.describe)}</p>
+          <button type="button" data-tema="${t.id}" aria-pressed="false">▶ Escuchar</button>
+        </article>`).join('')}
+    </section>`).join('');
+
+  const porId = Object.fromEntries(Object.values(TEMAS).flat().map((t) => [t.id, t]));
+  let ctx = null, musica = null, actual = null;
+
+  function marcar() {
+    for (const art of document.querySelectorAll('.tema')) {
+      const on = art.dataset.id === actual;
+      art.classList.toggle('sonando', on);
+      const b = art.querySelector('button');
+      b.textContent = on ? '■ Detener' : '▶ Escuchar';
+      b.setAttribute('aria-pressed', String(on));
+    }
+    const t = actual && porId[actual];
+    document.getElementById('ahora').innerHTML = t ? `Sonando: <b>${esc(t.nombre)}</b>` : 'Nada sonando · <kbd>Esc</kbd> detiene';
+  }
+
+  function detener() { musica?.parar(); actual = null; marcar(); }
+
+  grilla.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tema]');
+    if (!b) return;
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      musica = new Musica(ctx);
+      musica.volumen = Number(document.getElementById('volumen').value);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    if (actual === b.dataset.tema) { detener(); return; }
+    actual = b.dataset.tema;
+    musica.tocar(porId[actual]);
+    marcar();
+  });
+  document.getElementById('volumen').addEventListener('input', (e) => { if (musica) musica.volumen = Number(e.target.value); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') detener(); });
+</script>
+</body>
+</html>

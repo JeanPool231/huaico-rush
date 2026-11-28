@@ -2,7 +2,7 @@
 // Abre la cámara, corre MediaPipe Face Landmarker en cada frame y entrega
 // la "pose" de la cabeza calculada con 5 landmarks.
 
-import { CONFIG } from '../config.js?v=5';
+import { CONFIG } from '../config.js?v=7';
 
 // Landmarks de Face Mesh que usamos (malla de 478 puntos)
 export const LM = {

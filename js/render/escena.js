@@ -5,9 +5,9 @@
 // Cómo funciona: cada frame se arma una lista de figuras (caminos SVG + color) de atrás hacia
 // adelante ("algoritmo del pintor") y se pintan con Path2D.
 
-import { P, K, CAM } from './proyeccion.js?v=5';
-import { PZ, frenteHuaico } from '../game/mundo.js?v=5';
-import { dibujarPersonaje, dibujarSprite } from './sprites.js?v=5';
+import { P, K, CAM } from './proyeccion.js?v=7';
+import { PZ, frenteHuaico } from '../game/mundo.js?v=7';
+import { dibujarPersonaje, dibujarSprite } from './sprites.js?v=7';
 
 // ---------- utilidades ----------
 const frac = (v) => v - Math.floor(v);

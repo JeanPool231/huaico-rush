@@ -5,26 +5,32 @@
 //
 // El control con la cabeza y el teclado llaman a las mismas acciones.
 
-import { CONFIG } from './config.js?v=5';
-import { HeadTracker } from './vision/headTracker.js?v=5';
-import { Calibrador, DetectorGestos } from './vision/gestures.js?v=5';
-import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=5';
-import { Carrera } from './game/carrera.js?v=5';
-import { Tienda, articulosPuesto } from './game/tienda.js?v=5';
-import { ARTICULO } from './game/articulos.js?v=5';
-import { CONSEJOS, FUENTE } from './game/consejos.js?v=5';
-import { leerDinero, guardarDinero, reiniciarDinero } from './game/economia.js?v=5';
-import { personajeSVG } from './render/sprites.js?v=5';
-import { RenderEscena } from './render/escena.js?v=5';
-import { Hud } from './hud.js?v=5';
-import { pintarTienda } from './ui/tiendaUI.js?v=5';
-import { icono } from './ui/iconos.js?v=5';
-import { montarIntro, montarTitulo, escenaEntrada, DURACION_ESCENAS, refugioSVG } from './ui/escenas.js?v=5';
+import { CONFIG } from './config.js?v=7';
+import { HeadTracker } from './vision/headTracker.js?v=7';
+import { Calibrador, DetectorGestos } from './vision/gestures.js?v=7';
+import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=7';
+import { Carrera } from './game/carrera.js?v=7';
+import { Tienda, articulosPuesto } from './game/tienda.js?v=7';
+import { ARTICULO } from './game/articulos.js?v=7';
+import { CONSEJOS, FUENTE } from './game/consejos.js?v=7';
+import { leerDinero, guardarDinero, reiniciarDinero } from './game/economia.js?v=7';
+import { personajeSVG } from './render/sprites.js?v=7';
+import { RenderEscena } from './render/escena.js?v=7';
+import { Hud } from './hud.js?v=7';
+import { pintarTienda } from './ui/tiendaUI.js?v=7';
+import { icono } from './ui/iconos.js?v=7';
+import { montarIntro, montarTitulo, escenaEntrada, DURACION_ESCENAS, refugioSVG } from './ui/escenas.js?v=7';
+import { Sonidos } from './audio/sonidos.js?v=7';
+import { Musica } from './audio/musica.js?v=7';
+import { TEMAS } from './audio/temas.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('lienzo').getContext('2d');
 const render = new RenderEscena(ctx);
 const hud = new Hud(CONFIG.juego);
+const sonidos = new Sonidos();
+// el navegador solo deja sonar audio después de una tecla o un clic del jugador
+for (const ev of ['keydown', 'pointerdown']) addEventListener(ev, () => sonidos.despertar(), { capture: true });
 const calibrador = new Calibrador(CONFIG.calibracion);
 const detector = new DetectorGestos(CONFIG.gestos);
 const video = $('video');
@@ -71,6 +77,7 @@ let fundiendo = false;
 function fundido(cambio) {
   if (fundiendo) return;
   fundiendo = true;
+  sonidos.tocar('fundido');
   $('fundido').classList.add('activo');
   setTimeout(() => {
     cambio();
@@ -85,6 +92,9 @@ function empezarIntro() {
   montarIntro($('pantallaIntro'));
   mostrar('pantallaIntro');
   finIntro = ahoraS + 8.3; // cuando termina de alejarse la cámara y el lodo llega
+  // la intro dura 11 s: el aviso se rompe al 36 % (≈ 4 s) y el lodo baja después
+  setTimeout(() => { if (estado === 'intro') sonidos.tocar('trueno'); }, 600);
+  setTimeout(() => { if (estado === 'intro') { sonidos.tocar('rompe'); sonidos.tocar('retumbo', { dur: 3.5, vol: 0.45 }); } }, 3950);
 }
 
 function irTitulo() {
@@ -117,13 +127,14 @@ function abrirTienda() {
 }
 
 function accionTienda(ev) {
-  if (listaHasta) { if (ev === 'abajo') fundido(empezarEntrada); return; }
-  if (ev === 'izquierda') tienda.mover(-1);
-  else if (ev === 'derecha') tienda.mover(1);
+  if (listaHasta) { if (ev === 'abajo') { sonidos.tocar('confirmar'); fundido(empezarEntrada); } return; }
+  if (ev === 'izquierda') { tienda.mover(-1); sonidos.tocar('mover'); }
+  else if (ev === 'derecha') { tienda.mover(1); sonidos.tocar('mover'); }
   else if (ev === 'arriba') {
     const r = tienda.comprar();
+    sonidos.tocar(r.ok ? 'comprar' : 'error');
     if (r.ok && tienda.llena) mostrarMochilaLista();
-  } else if (ev === 'abajo') { fundido(empezarEntrada); return; }
+  } else if (ev === 'abajo') { sonidos.tocar('confirmar'); fundido(empezarEntrada); return; }
   pintarTienda($('tiendaInicial'), tienda);
 }
 
@@ -157,6 +168,7 @@ function empezarCarrera() {
   puesto = null;
   numCalma = 0;
   estado = 'carrera';
+  reiniciarSonidosCarrera();
   mostrar(null);
   hud.mostrar(true);
   $('hudCamara').hidden = !usaCamara;
@@ -178,12 +190,13 @@ function actualizarCalma() {
   $('calmaTitulo').textContent = etapa === 'oleada' ? 'TERMINA LA CALMA' : 'CALMA ENTRE OLEADAS';
 
   if (etapa === 'llega') {
-    if ($('pantallaCalmaLlega').hidden) { numCalma++; mostrar('pantallaCalmaLlega'); }
+    if ($('pantallaCalmaLlega').hidden) { numCalma++; mostrar('pantallaCalmaLlega'); sonidos.tocar('calma'); }
   } else if (etapa === 'sabias') {
     if ($('pantallaSabias').hidden) {
       $('sabiasGrandeTexto').textContent = CONSEJOS[(numCalma - 1) % CONSEJOS.length];
       $('sabiasGrandeFuente').textContent = FUENTE;
       mostrar('pantallaSabias');
+      sonidos.tocar('sabias');
     }
     $('sabiasGrandeNum').textContent = Math.max(1, Math.ceil(CONFIG.juego.calma.sabiasHastaS - (CONFIG.juego.calma.duracionS - rest)));
   } else if (etapa === 'puesto') {
@@ -197,9 +210,68 @@ function actualizarCalma() {
       mostrar('pantallaPuesto');
     }
   } else if (etapa === 'oleada') {
-    if ($('pantallaOleada').hidden) { $('oleadaSig').textContent = carrera.siguienteEscenario; mostrar('pantallaOleada'); }
-    $('oleadaNum').textContent = Math.max(1, Math.ceil(rest));
+    if ($('pantallaOleada').hidden) {
+      $('oleadaSig').textContent = carrera.siguienteEscenario;
+      mostrar('pantallaOleada');
+      sonidos.tocar('retumbo', { dur: rest + 0.5, vol: 0.4 });
+    }
+    const num = String(Math.max(1, Math.ceil(rest)));
+    if ($('oleadaNum').textContent !== num || !cuentaSono) { sonidos.tocar('cuenta'); cuentaSono = true; }
+    $('oleadaNum').textContent = num;
   }
+}
+
+// ---------- sonidos de la carrera ----------
+const SONIDO_MENSAJE = { golpe: 'golpe', alcanzado: 'alcanzado', botiquin: 'botiquin', lodo: 'lodo', botas: 'botas', casco: 'casco', noche: 'apagon', linterna: 'linterna' };
+let msgVistos = 0, bannerVisto = null, dineroVisto = 0, proxLatido = 0, enAireVisto = false, cuentaSono = false;
+function reiniciarSonidosCarrera() {
+  msgVistos = carrera.mensajes.length; bannerVisto = carrera.banner; dineroVisto = carrera.dinero;
+  proxLatido = 0; enAireVisto = false; cuentaSono = false;
+}
+/** Convierte lo que pasó en este frame de la carrera en efectos de sonido. */
+function sonarCarrera() {
+  const c = carrera;
+  for (; msgVistos < c.mensajes.length; msgVistos++) {
+    const m = c.mensajes[msgVistos];
+    if (m.tipo === 'animal') sonidos.tocar(/gato/i.test(m.texto) ? 'gato' : 'perro');
+    else if (SONIDO_MENSAJE[m.tipo]) sonidos.tocar(SONIDO_MENSAJE[m.tipo]);
+  }
+  if (c.banner !== bannerVisto) {
+    if (c.banner && /más rápido/.test(c.banner.texto)) sonidos.tocar('fase');
+    bannerVisto = c.banner;
+  }
+  if (c.dinero > dineroVisto) sonidos.tocar('moneda');
+  dineroVisto = c.dinero;
+  const enAire = c.saltoT >= 0;
+  if (enAireVisto && !enAire && !c.calma) sonidos.tocar('aterriza');
+  enAireVisto = enAire;
+  if (!c.calma) cuentaSono = false;
+  // latido cuando el huaico está por alcanzarte
+  if (c.enAlerta && ahoraS >= proxLatido) { sonidos.tocar('latido'); proxLatido = ahoraS + 0.75; }
+}
+
+// ---------- música ----------
+// Tema elegido para cada escenario (las 9 opciones se escuchan en prueba-musica.html)
+const MUSICA_ESCENARIO = { barrio: 'barrio-lluvia', carretera: 'carretera-persecucion', noche: 'noche-tormenta' };
+const TEMA_POR_ID = Object.fromEntries(Object.values(TEMAS).flat().map((t) => [t.id, t]));
+const SUBE_RITMO_POR_FASE = 0.06; // cada fase del escenario suena un 6 % más rápida
+let musica = null, musicaActual = null;
+/** Decide qué tema suena según la pantalla: solo en la carrera, en silencio durante la calma y la pausa. */
+function actualizarMusica() {
+  if (!sonidos.ctx) return; // el audio aún no se activó (falta una tecla o un clic)
+  if (!musica) { musica = new Musica(sonidos.ctx, sonidos.maestro); musica.volumen = 0.42; }
+  let deseado = null;
+  if (estado === 'carrera' && !carrera.terminado && carrera.fase) {
+    const etapa = carrera.etapaCalma;
+    // en la calma se apaga; vuelve con la cuenta de «¡Se viene otra oleada!» ya con el tema del escenario nuevo
+    if (!etapa || etapa === 'oleada') deseado = MUSICA_ESCENARIO[carrera.fase.tipo];
+  }
+  if (deseado !== musicaActual) {
+    if (deseado) musica.tocar(TEMA_POR_ID[deseado], { entrada: musicaActual === null && carrera.etapaCalma === 'oleada' ? 2.5 : 0.6 });
+    else musica.parar({ salida: estado === 'carrera' ? 2 : 0.4 });
+    musicaActual = deseado;
+  }
+  if (deseado) musica.ritmo = 1 + SUBE_RITMO_POR_FASE * (carrera.faseIdx % 3);
 }
 
 /** Telón con el nombre del escenario que tapa el paso del barrio a la carretera y de la carretera a la noche. */
@@ -207,6 +279,7 @@ function actualizarCortina() {
   const c = carrera.cortina, el = $('cortina');
   if (!c) { if (!el.hidden) el.hidden = true; return; }
   if (el.hidden || el.dataset.tipo !== c.tipo) {
+    sonidos.tocar('telon');
     el.dataset.tipo = c.tipo;
     $('cortinaNum').textContent = `ESCENARIO ${c.num} DE 3`;
     $('cortinaTitulo').textContent = c.texto.toUpperCase();
@@ -221,12 +294,13 @@ const LEMA_ESCENARIO = {
 };
 
 function accionPuesto(ev) {
-  if (ev === 'izquierda') puesto.mover(-1);
-  else if (ev === 'derecha') puesto.mover(1);
+  if (ev === 'izquierda') { puesto.mover(-1); sonidos.tocar('mover'); }
+  else if (ev === 'derecha') { puesto.mover(1); sonidos.tocar('mover'); }
   else if (ev === 'arriba') {
     const r = puesto.comprar();
+    sonidos.tocar(r.ok ? 'comprar' : 'error');
     if (r.ok) carrera.aplicarCompras(puesto.mochila, puesto.dinero);
-  } else if (ev === 'abajo') { carrera.cerrarPuesto(); return; }
+  } else if (ev === 'abajo') { sonidos.tocar('confirmar'); carrera.cerrarPuesto(); return; }
   pintarTienda($('tiendaPuesto'), puesto, { puesto: true });
 }
 
@@ -246,6 +320,7 @@ function llegarAlRefugio() {
     ? `Tú y <b class="ambar">${c.animales} ${c.animales === 1 ? 'animal' : 'animales'}</b> están a salvo en la zona alta`
     : 'Estás a salvo en la zona alta';
   mostrar('pantallaRefugio');
+  sonidos.tocar('refugio');
   finRefugio = ahoraS + 4.5;
 }
 
@@ -295,6 +370,7 @@ function mostrarEstadisticas() {
   const ganado = c.registro.reduce((s, r) => s + r.total, 0);
   $('finGuardado').innerHTML = `<div><b>Total ganado</b><b class="ambar">S/ ${ganado}</b></div><div style="color:#4ADE80"><span>Guardado para tu próxima partida</span><span>S/ ${c.dinero}</span></div>`;
   mostrar('pantallaFin');
+  setTimeout(() => sonidos.tocar('medalla', { tipo: c.medalla }), 350);
 }
 
 // ---------- acciones (cabeza o teclado) ----------
@@ -307,18 +383,32 @@ function accion(ev) {
   else if (estado === 'entrada') { if (ev === 'abajo') fundido(empezarCarrera); }
   else if (estado === 'carrera') {
     if (carrera.etapaCalma === 'puesto' && puesto) accionPuesto(ev);
-    else carrera.accion(ev);
+    else {
+      const antes = { carril: carrera.carril, salto: carrera.saltoT, subio: carrera.subio };
+      carrera.accion(ev);
+      if (carrera.subio && !antes.subio) sonidos.tocar('subio');
+      else if (carrera.carril !== antes.carril) sonidos.tocar('carril');
+      else if (carrera.saltoT >= 0 && antes.salto < 0) sonidos.tocar('salto');
+    }
   } else if (estado === 'refugio') { if (ev === 'abajo') fundido(mostrarEstadisticas); }
   else if (estado === 'fin' && ev === 'arriba') fundido(abrirTienda);
 }
-function actualizarAgachado() { carrera.setAgachado(teclasDeslizar.size > 0 || agachadoCabeza); }
+let deslizando = false;
+function actualizarAgachado() {
+  const valor = teclasDeslizar.size > 0 || agachadoCabeza;
+  if (valor && !deslizando && estado === 'carrera' && !carrera.calma) sonidos.tocar('desliza');
+  deslizando = valor;
+  carrera.setAgachado(valor);
+}
 const enMenu = () => estado === 'tienda' || estado === 'entrada' || estado === 'refugio' || (estado === 'carrera' && carrera.etapaCalma === 'puesto');
 
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if ((k === ' ' || k === 'enter') && e.target.closest?.('button')) return;
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
-  if (e.repeat || fundiendo) return;
+  if (e.repeat) return;
+  if (k === 'm') { alternarSonido(); return; }
+  if (fundiendo) return;
   if (estado === 'intro') { irTitulo(); return; }
   if (k === 'arrowleft' || k === 'a') accion('izquierda');
   else if (k === 'arrowright' || k === 'd') accion('derecha');
@@ -360,7 +450,7 @@ function alFrame({ landmarks, pose, fps, t }) {
     $('calibNum').textContent = Math.max(1, Math.ceil(segundosCalibracion * (1 - r.progreso)));
     $('calibBarra').style.width = r.progreso * 100 + '%';
     mostrarAvisoCalibracion(calibEstado, pose, r);
-    if (r.listo && !fundiendo) { detector.fijarNeutral(r.neutral); fundido(abrirTienda); }
+    if (r.listo && !fundiendo) { detector.fijarNeutral(r.neutral); sonidos.tocar('calibrado'); fundido(abrirTienda); }
     return;
   }
   const r = detector.actualizar(pose);
@@ -409,8 +499,17 @@ btnCalibrar.addEventListener('click', () => {
   calibEstado.textContent = '';
 });
 
-$('btnTeclado').addEventListener('click', () => { usaCamara = false; fundido(abrirTienda); });
+$('btnTeclado').addEventListener('click', () => { usaCamara = false; sonidos.tocar('confirmar'); fundido(abrirTienda); });
 $('btnOtraVez').addEventListener('click', conFundido(abrirTienda));
+function alternarSonido() {
+  const activo = sonidos.alternar();
+  $('btnSonido').textContent = activo ? 'Sonido: sí (M)' : 'Sonido: no (M)';
+  $('btnSonido').setAttribute('aria-pressed', String(activo));
+}
+$('btnSonido').textContent = sonidos.activo ? 'Sonido: sí (M)' : 'Sonido: no (M)';
+$('btnSonido').setAttribute('aria-pressed', String(sonidos.activo));
+$('btnSonido').addEventListener('click', alternarSonido);
+
 $('btnReiniciarDinero').addEventListener('click', () => {
   reiniciarDinero();
   $('estadoInicio').textContent = `Dinero reiniciado: empiezas con S/ ${CONFIG.tienda.dineroInicial}.`;
@@ -442,11 +541,14 @@ function paso(dt, segundos = ahoraS + dt) {
 
   if (estado === 'carrera') {
     carrera.update(dt);
+    sonarCarrera();
     actualizarCalma();
     $('zonaSegura').hidden = !(carrera.subida && !carrera.subio && !carrera.terminado);
     actualizarCortina();
     if (carrera.terminado) fundido(llegarAlRefugio);
   }
+
+  actualizarMusica();
 
   // el canvas del juego solo se dibuja cuando se ve
   if (estado === 'carrera' || estado === 'pausa' || estado === 'encuadrando' || estado === 'calibrando' || estado === 'tienda') {
@@ -462,6 +564,8 @@ requestAnimationFrame(bucle);
 // Para depurar desde la consola: huaico.carrera, huaico.tienda, huaico.paso(1/60, 300)
 window.huaico = {
   get carrera() { return carrera; }, get tienda() { return tienda; }, get puesto() { return puesto; }, get estado() { return estado; },
+  sonidos,
+  get musica() { return musica; },
   /** Avanza el juego `n` frames de `dt` segundos (útil para probar sin esperar). */
   paso(dt = 1 / 60, n = 1) { for (let i = 0; i < n; i++) paso(dt); },
 };

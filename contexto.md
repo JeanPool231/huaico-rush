@@ -250,7 +250,7 @@ Precios iniciales, ajustables en `config.js`:
 - **La mochila tiene 3 espacios.** No se puede llevar todo: hay que priorizar.
 - **Los artículos se gastan en cada partida** (el casco se rompe, el botiquín se usa). Si fueran permanentes, a la 3.ª partida tendrías todo y la tienda dejaría de importar.
 - **El dinero se guarda entre partidas** (en el `localStorage` del navegador). Cuanto más juegas, más puedes comprar.
-- **Dinero inicial: S/ 0** en la primera partida. La primera vez se juega sin mochila y el dinero se gana jugando; «Reiniciar el dinero guardado» también vuelve a S/ 0.
+- **Dinero inicial: S/ 60** en la primera partida (alcanza para 3 o 4 artículos). Luego se guarda lo que ganes; «Reiniciar el dinero guardado» vuelve a S/ 60.
 - Hay un botón oculto en modo debug para **reiniciar el dinero** antes de la demo.
 
 ### 9.3 Cómo se gana dinero
@@ -480,6 +480,8 @@ TITLE → TUTORIAL → SHOP → INTRO → RUN(escenario 1) → CALM → RUN(esce
 - [x] Calma entre oleadas (30 s, después de las fases 3 y 6): lodo que se desvanece, «¿Sabías que…?» a pantalla completa, puesto ×1,5, linterna asegurada antes de la noche, cuenta de 3 s y telón al cambiar de escenario; partida completa de 9 fases = 5:30
 - [x] Transiciones: la intro se funde con la portada, fundido a negro entre pantallas
 - [x] `servidor.py`: servidor local sin caché (los lanzadores lo usan)
+- [x] Efectos de sonido sintetizados con Web Audio (`js/audio/sonidos.js`), sin archivos de audio; la tecla M o el botón de la portada los silencia
+- [x] Música por escenario (`js/audio/musica.js` + `temas.js`, opciones en `prueba-musica.html`): barrio «Tensión de lluvia», carretera «Persecución», noche «Tormenta». Sube 6 % de tempo por fase, se apaga en la calma y en la pausa y vuelve con la cuenta de la oleada; la tecla M la silencia junto con los efectos
 - [x] Escenarios 2 (carretera: río, cerro, barandas, atardecer) y 3 (noche: oscuridad, linterna, relámpagos), con auto varado, poste caído, charco de lodo (te frena; con botas no) y cables; tutorial con etiqueta la 1.ª vez de cada obstáculo
 - [x] Intro animada (el aviso se rompe y baja el huaico), título, 3 escenas de entrada, subida a la zona segura (inclinar a la derecha; 2.ª oportunidad), refugio al amanecer y estadísticas con medalla (`js/ui/escenas.js`, `fondo.js`)
 - [ ] Banco de datos de prevención con fuentes (`tips.json`)

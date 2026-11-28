@@ -1,10 +1,10 @@
 // Huaico Rush · escenas en HTML/SVG: intro, título, escenas de entrada y refugio.
 // Usan el fondo del barrio (fondo.js) y los mismos personajes del juego (sprites.js).
 
-import { fondoSVG } from './fondo.js?v=5';
-import { personajeSVG, perroSVG, gatoSVG } from '../render/sprites.js?v=5';
-import { icono } from './iconos.js?v=5';
-import { ARTICULO } from '../game/articulos.js?v=5';
+import { fondoSVG } from './fondo.js?v=7';
+import { personajeSVG, perroSVG, gatoSVG } from '../render/sprites.js?v=7';
+import { icono } from './iconos.js?v=7';
+import { ARTICULO } from '../game/articulos.js?v=7';
 
 const AVISO_ICONO = '<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L22 20 H2 Z"/><path d="M12 10 V14"/><path d="M12 17.5 V17.6"/></svg>';
 

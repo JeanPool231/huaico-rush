@@ -2,7 +2,7 @@
 // Recibe acciones ('izquierda', 'derecha', 'arriba', agachado) y avanza el tiempo con update(dt).
 // Incluye los efectos de la mochila y la calma entre oleadas.
 
-import { PZ, ANCHO_CARRIL, Z_APARICION, DURACION_SALTO, frenteHuaico } from './mundo.js?v=5';
+import { PZ, ANCHO_CARRIL, Z_APARICION, DURACION_SALTO, frenteHuaico } from './mundo.js?v=7';
 
 // Qué obstáculos salen en cada escenario
 export const OBSTACULOS = {

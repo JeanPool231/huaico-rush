@@ -2,7 +2,7 @@
 
 Videojuego para navegador que se controla solo con la cabeza (MediaPipe Face Landmarker). Escapas de un huaico por el barrio, la carretera y la noche, rescatas animales, armas tu mochila de emergencia y llegas al refugio. Busca concientizar sobre cómo actuar ante un huaico en el Perú.
 
-**Controles:** inclina la cabeza ← → para cambiar de carril, levántala para saltar y mantenla baja para deslizarte. Con teclado, mantén ↓ o S para deslizarte y suelta la tecla para volver a correr.
+**Controles:** inclina la cabeza ← → para cambiar de carril, levántala para saltar y mantenla baja para deslizarte. Con teclado, mantén ↓ o S para deslizarte y suelta la tecla para volver a correr. La tecla M activa o silencia el sonido.
 
 ## Cómo jugar
 

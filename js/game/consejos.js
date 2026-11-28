@@ -1,8 +1,8 @@
 // Huaico Rush · textos de "¿Sabías que…?" para las calmas entre oleadas.
-// Son consejos generales: el equipo de contenido debe confirmarlos con INDECI / CENEPRED / SENAMHI
-// y reemplazar la fuente antes de la entrega.
+// Son consejos generales: el equipo de contenido debe confirmarlos con INDECI / CENEPRED / SENAMHI.
 
-export const FUENTE = 'Fuente: [completar con INDECI / CENEPRED]';
+// Fuente que se muestra bajo el consejo. Vacía = no se muestra nada.
+export const FUENTE = '';
 
 export const CONSEJOS = [
   'Con tu familia pueden acordar antes de las lluvias una ruta de evacuación y un punto de reunión en una zona alta.',

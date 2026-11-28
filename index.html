@@ -6,7 +6,8 @@
 <title>Huaico Rush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/juego.css">
+<link rel="stylesheet" href="css/camara.css?v=2">
+<link rel="stylesheet" href="css/juego.css?v=2">
 </head>
 <body>
 <div id="stage">
@@ -43,7 +44,10 @@
 
     <section class="hud-camara" id="hudCamara" aria-label="Cámara de MediaPipe">
       <div class="cab"><span>MediaPipe · Cabeza</span><span id="hudFps">—</span></div>
-      <div class="video"><video id="video" playsinline muted></video></div>
+      <div class="vista-camara">
+        <video id="video" playsinline muted></video>
+        <canvas id="hudGuia" aria-hidden="true"></canvas>
+      </div>
       <div class="pie" id="hudGesto">Cabeza al centro</div>
     </section>
   </div>
@@ -82,10 +86,14 @@
   <section id="pantallaCalibracion" class="pantalla transparente" hidden>
     <div class="caja calib">
       <span class="kicker">CALIBRACIÓN</span>
-      <div class="num" id="calibNum">3</div>
-      <h2>Mira al frente y no te muevas</h2>
-      <div class="barra"><div id="calibBarra"></div></div>
-      <p class="estado" id="calibEstado"></p>
+      <h2 id="calibTitulo" tabindex="-1">Centra tu rostro en la cámara</h2>
+      <div class="vista-camara"><canvas id="calibVista" aria-hidden="true"></canvas></div>
+      <button id="btnCalibrar" class="btn primario" type="button" disabled>Calibrar</button>
+      <div id="calibProgreso" hidden>
+        <div class="calib-cuenta">Mira al frente y mantén la cabeza quieta <strong class="num" id="calibNum">3</strong></div>
+        <div class="barra"><div id="calibBarra"></div></div>
+      </div>
+      <p class="estado" id="calibEstado" role="status"></p>
     </div>
   </section>
 
@@ -225,6 +233,6 @@
   </section>
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>

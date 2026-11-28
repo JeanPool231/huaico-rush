@@ -5,21 +5,21 @@
 //
 // El control con la cabeza y el teclado llaman a las mismas acciones.
 
-import { CONFIG } from './config.js';
-import { HeadTracker } from './vision/headTracker.js?v=2';
-import { Calibrador, DetectorGestos } from './vision/gestures.js';
-import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=2';
-import { Carrera } from './game/carrera.js?v=4';
-import { Tienda, articulosPuesto } from './game/tienda.js';
-import { ARTICULO } from './game/articulos.js';
-import { CONSEJOS, FUENTE } from './game/consejos.js';
-import { leerDinero, guardarDinero, reiniciarDinero } from './game/economia.js';
-import { personajeSVG } from './render/sprites.js?v=4';
-import { RenderEscena } from './render/escena.js?v=4';
-import { Hud } from './hud.js?v=4';
-import { pintarTienda } from './ui/tiendaUI.js?v=4';
-import { icono } from './ui/iconos.js?v=4';
-import { montarIntro, montarTitulo, escenaEntrada, DURACION_ESCENAS, refugioSVG } from './ui/escenas.js?v=4';
+import { CONFIG } from './config.js?v=5';
+import { HeadTracker } from './vision/headTracker.js?v=5';
+import { Calibrador, DetectorGestos } from './vision/gestures.js?v=5';
+import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=5';
+import { Carrera } from './game/carrera.js?v=5';
+import { Tienda, articulosPuesto } from './game/tienda.js?v=5';
+import { ARTICULO } from './game/articulos.js?v=5';
+import { CONSEJOS, FUENTE } from './game/consejos.js?v=5';
+import { leerDinero, guardarDinero, reiniciarDinero } from './game/economia.js?v=5';
+import { personajeSVG } from './render/sprites.js?v=5';
+import { RenderEscena } from './render/escena.js?v=5';
+import { Hud } from './hud.js?v=5';
+import { pintarTienda } from './ui/tiendaUI.js?v=5';
+import { icono } from './ui/iconos.js?v=5';
+import { montarIntro, montarTitulo, escenaEntrada, DURACION_ESCENAS, refugioSVG } from './ui/escenas.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('lienzo').getContext('2d');
@@ -63,8 +63,21 @@ ajustar();
 
 // ---------- pantallas ----------
 const PANTALLAS = ['pantallaIntro', 'pantallaInicio', 'pantallaCalibracion', 'pantallaTienda', 'pantallaEntrada', 'pantallaCalmaLlega',
-  'pantallaPuesto', 'pantallaOleada', 'pantallaPausa', 'pantallaRefugio', 'pantallaFin'];
+  'pantallaSabias', 'pantallaPuesto', 'pantallaOleada', 'pantallaPausa', 'pantallaRefugio', 'pantallaFin'];
 function mostrar(id) { for (const p of PANTALLAS) $(p).hidden = p !== id; }
+
+/** Fundido a negro entre pantallas: tapa, cambia de pantalla y destapa. Mientras dura, no se aceptan acciones. */
+let fundiendo = false;
+function fundido(cambio) {
+  if (fundiendo) return;
+  fundiendo = true;
+  $('fundido').classList.add('activo');
+  setTimeout(() => {
+    cambio();
+    setTimeout(() => { $('fundido').classList.remove('activo'); fundiendo = false; }, 60);
+  }, 280);
+}
+const conFundido = (cambio) => () => fundido(cambio);
 
 // ---------- intro y título ----------
 function empezarIntro() {
@@ -75,9 +88,19 @@ function empezarIntro() {
 }
 
 function irTitulo() {
+  if (estado !== 'intro') return;
   estado = 'inicio';
-  $('pantallaIntro').innerHTML = ''; // libera la animación
-  mostrar('pantallaInicio');
+  // la portada aparece debajo y la intro se desvanece encima; el panel del título entra desde la izquierda
+  const intro = $('pantallaIntro'), inicio = $('pantallaInicio');
+  for (const p of PANTALLAS) $(p).hidden = p !== 'pantallaInicio' && p !== 'pantallaIntro';
+  inicio.classList.add('desde-intro');
+  intro.classList.add('saliendo');
+  setTimeout(() => {
+    intro.hidden = true;
+    intro.classList.remove('saliendo');
+    intro.innerHTML = ''; // libera la animación
+  }, 1300);
+  setTimeout(() => inicio.classList.remove('desde-intro'), 2200);
 }
 
 // ---------- tienda inicial ----------
@@ -94,13 +117,13 @@ function abrirTienda() {
 }
 
 function accionTienda(ev) {
-  if (listaHasta) { if (ev === 'abajo') empezarEntrada(); return; }
+  if (listaHasta) { if (ev === 'abajo') fundido(empezarEntrada); return; }
   if (ev === 'izquierda') tienda.mover(-1);
   else if (ev === 'derecha') tienda.mover(1);
   else if (ev === 'arriba') {
     const r = tienda.comprar();
     if (r.ok && tienda.llena) mostrarMochilaLista();
-  } else if (ev === 'abajo') { empezarEntrada(); return; }
+  } else if (ev === 'abajo') { fundido(empezarEntrada); return; }
   pintarTienda($('tiendaInicial'), tienda);
 }
 
@@ -156,6 +179,13 @@ function actualizarCalma() {
 
   if (etapa === 'llega') {
     if ($('pantallaCalmaLlega').hidden) { numCalma++; mostrar('pantallaCalmaLlega'); }
+  } else if (etapa === 'sabias') {
+    if ($('pantallaSabias').hidden) {
+      $('sabiasGrandeTexto').textContent = CONSEJOS[(numCalma - 1) % CONSEJOS.length];
+      $('sabiasGrandeFuente').textContent = FUENTE;
+      mostrar('pantallaSabias');
+    }
+    $('sabiasGrandeNum').textContent = Math.max(1, Math.ceil(CONFIG.juego.calma.sabiasHastaS - (CONFIG.juego.calma.duracionS - rest)));
   } else if (etapa === 'puesto') {
     if (!puesto) {
       const noche = carrera.siguienteEscenario === 'La noche';
@@ -171,6 +201,24 @@ function actualizarCalma() {
     $('oleadaNum').textContent = Math.max(1, Math.ceil(rest));
   }
 }
+
+/** Telón con el nombre del escenario que tapa el paso del barrio a la carretera y de la carretera a la noche. */
+function actualizarCortina() {
+  const c = carrera.cortina, el = $('cortina');
+  if (!c) { if (!el.hidden) el.hidden = true; return; }
+  if (el.hidden || el.dataset.tipo !== c.tipo) {
+    el.dataset.tipo = c.tipo;
+    $('cortinaNum').textContent = `ESCENARIO ${c.num} DE 3`;
+    $('cortinaTitulo').textContent = c.texto.toUpperCase();
+    $('cortinaLema').textContent = LEMA_ESCENARIO[c.tipo] || '';
+    el.hidden = false;
+  }
+  el.style.setProperty('--p', c.p.toFixed(3));
+}
+const LEMA_ESCENARIO = {
+  carretera: 'Atardecer · el río se desborda junto a la pista',
+  noche: 'Se fue la luz · solo los relámpagos iluminan',
+};
 
 function accionPuesto(ev) {
   if (ev === 'izquierda') puesto.mover(-1);
@@ -253,14 +301,15 @@ function mostrarEstadisticas() {
 const TEXTO_GESTO = { izquierda: 'Inclinada ← — izquierda', derecha: 'Inclinada → — derecha', arriba: 'Cabeza ↑ — salta', abajo: 'Cabeza ↓ — Deslízate' };
 
 function accion(ev) {
+  if (fundiendo) return;
   if (estado === 'intro') irTitulo();
   else if (estado === 'tienda') accionTienda(ev);
-  else if (estado === 'entrada') { if (ev === 'abajo') empezarCarrera(); }
+  else if (estado === 'entrada') { if (ev === 'abajo') fundido(empezarCarrera); }
   else if (estado === 'carrera') {
     if (carrera.etapaCalma === 'puesto' && puesto) accionPuesto(ev);
     else carrera.accion(ev);
-  } else if (estado === 'refugio') { if (ev === 'abajo') mostrarEstadisticas(); }
-  else if (estado === 'fin' && ev === 'arriba') abrirTienda();
+  } else if (estado === 'refugio') { if (ev === 'abajo') fundido(mostrarEstadisticas); }
+  else if (estado === 'fin' && ev === 'arriba') fundido(abrirTienda);
 }
 function actualizarAgachado() { carrera.setAgachado(teclasDeslizar.size > 0 || agachadoCabeza); }
 const enMenu = () => estado === 'tienda' || estado === 'entrada' || estado === 'refugio' || (estado === 'carrera' && carrera.etapaCalma === 'puesto');
@@ -269,7 +318,7 @@ addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if ((k === ' ' || k === 'enter') && e.target.closest?.('button')) return;
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
-  if (e.repeat) return;
+  if (e.repeat || fundiendo) return;
   if (estado === 'intro') { irTitulo(); return; }
   if (k === 'arrowleft' || k === 'a') accion('izquierda');
   else if (k === 'arrowright' || k === 'd') accion('derecha');
@@ -280,7 +329,7 @@ addEventListener('keydown', (e) => {
   } else if (k === 'p' && (estado === 'carrera' || estado === 'pausa')) {
     estado = estado === 'carrera' ? 'pausa' : 'carrera';
     $('pantallaPausa').hidden = estado !== 'pausa';
-  } else if (k === 'r' && estado === 'fin') abrirTienda();
+  } else if (k === 'r' && estado === 'fin') fundido(abrirTienda);
   else if (k === 'enter' && estado === 'inicio') $('btnTeclado').click();
 });
 addEventListener('keyup', (e) => {
@@ -292,7 +341,7 @@ addEventListener('blur', () => { teclasDeslizar.clear(); actualizarAgachado(); }
 $('stage').addEventListener('click', (e) => {
   if (!e.target.closest('[data-saltar]')) return;
   if (estado === 'intro') irTitulo();
-  else if (estado === 'entrada') empezarCarrera();
+  else if (estado === 'entrada') fundido(empezarCarrera);
 });
 
 // ---------- cámara ----------
@@ -311,7 +360,7 @@ function alFrame({ landmarks, pose, fps, t }) {
     $('calibNum').textContent = Math.max(1, Math.ceil(segundosCalibracion * (1 - r.progreso)));
     $('calibBarra').style.width = r.progreso * 100 + '%';
     mostrarAvisoCalibracion(calibEstado, pose, r);
-    if (r.listo) { detector.fijarNeutral(r.neutral); abrirTienda(); }
+    if (r.listo && !fundiendo) { detector.fijarNeutral(r.neutral); fundido(abrirTienda); }
     return;
   }
   const r = detector.actualizar(pose);
@@ -333,10 +382,12 @@ $('btnCamara').addEventListener('click', async () => {
     tracker = new HeadTracker(video, { onFrame: alFrame, onEstado: (txt) => { $('estadoInicio').textContent = txt; } });
     await tracker.iniciar();
     usaCamara = true;
-    estado = 'encuadrando';
-    calibEstado.textContent = 'Buscando tu rostro…';
-    mostrar('pantallaCalibracion');
-    $('calibTitulo').focus();
+    fundido(() => {
+      estado = 'encuadrando';
+      calibEstado.textContent = 'Buscando tu rostro…';
+      mostrar('pantallaCalibracion');
+      $('calibTitulo').focus();
+    });
   } catch (err) {
     tracker?.detener();
     tracker = null;
@@ -358,8 +409,8 @@ btnCalibrar.addEventListener('click', () => {
   calibEstado.textContent = '';
 });
 
-$('btnTeclado').addEventListener('click', () => { usaCamara = false; abrirTienda(); });
-$('btnOtraVez').addEventListener('click', abrirTienda);
+$('btnTeclado').addEventListener('click', () => { usaCamara = false; fundido(abrirTienda); });
+$('btnOtraVez').addEventListener('click', conFundido(abrirTienda));
 $('btnReiniciarDinero').addEventListener('click', () => {
   reiniciarDinero();
   $('estadoInicio').textContent = `Dinero reiniciado: empiezas con S/ ${CONFIG.tienda.dineroInicial}.`;
@@ -379,21 +430,22 @@ function paso(dt, segundos = ahoraS + dt) {
   ahoraS = segundos;
 
   if (estado === 'intro' && ahoraS >= finIntro) irTitulo();
-  if (estado === 'entrada' && ahoraS >= finEscena) {
-    if (escena < DURACION_ESCENAS.length) ponerEscena(escena + 1);
-    else empezarCarrera();
+  if (estado === 'entrada' && ahoraS >= finEscena && !fundiendo) {
+    if (escena < DURACION_ESCENAS.length) { const n = escena + 1; fundido(() => ponerEscena(n)); }
+    else fundido(empezarCarrera);
   }
-  if (estado === 'refugio' && ahoraS >= finRefugio) mostrarEstadisticas();
+  if (estado === 'refugio' && ahoraS >= finRefugio) fundido(mostrarEstadisticas);
   if (estado === 'tienda' && listaHasta) {
     $('listaNum').textContent = Math.max(1, Math.ceil(listaHasta - ahoraS));
-    if (ahoraS >= listaHasta) empezarEntrada();
+    if (ahoraS >= listaHasta) fundido(empezarEntrada);
   }
 
   if (estado === 'carrera') {
     carrera.update(dt);
     actualizarCalma();
     $('zonaSegura').hidden = !(carrera.subida && !carrera.subio && !carrera.terminado);
-    if (carrera.terminado) llegarAlRefugio();
+    actualizarCortina();
+    if (carrera.terminado) fundido(llegarAlRefugio);
   }
 
   // el canvas del juego solo se dibuja cuando se ve

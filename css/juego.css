@@ -447,3 +447,46 @@ strong.grande { font-size: 28px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- Transiciones entre pantallas ---------- */
+/* Fundido a negro: main.js lo pone y lo quita alrededor de cada cambio de pantalla */
+#fundido { position: absolute; inset: 0; z-index: 50; background: var(--fondo); opacity: 0; pointer-events: none; transition: opacity 420ms ease; }
+#fundido.activo { opacity: 1; transition-duration: 260ms; }
+/* Cada pantalla aparece con un fundido suave */
+.pantalla:not([hidden]) { animation: pantallaEntra 360ms ease-out both; }
+@keyframes pantallaEntra { from { opacity: 0; } }
+
+/* Intro → portada: la intro se desvanece encima y el panel del título entra desde la izquierda */
+#pantallaIntro { transition: opacity 1.2s ease; }
+#pantallaIntro.saliendo { opacity: 0; pointer-events: none; }
+#pantallaIntro:not([hidden]) { animation: none; }
+.titulo.desde-intro { animation: none; }
+.titulo.desde-intro::after { animation: panelEntra 1s var(--ease-salida) 200ms both; }
+.titulo.desde-intro .titulo-contenido { animation: desdeIzq 900ms var(--ease-salida) 550ms both; }
+.titulo.desde-intro .fuentes, .titulo.desde-intro .btn-texto { animation: pantallaEntra 600ms ease 1.2s both; }
+@keyframes panelEntra { from { transform: translateX(-70%); opacity: 0; } }
+@keyframes desdeIzq { from { opacity: 0; transform: translateX(-48px); } }
+
+/* ---------- ¿Sabías que…? a pantalla completa (calma) ---------- */
+.pantalla.oscura-centro { background: rgba(11, 7, 4, .82); }
+.sabias-grande { width: 760px; background: var(--texto); color: var(--sobre-claro); border-radius: 24px; padding: 40px 48px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); animation: rebote var(--dur-lenta) var(--ease-rebote) both; }
+.sabias-grande .sabias-titulo { font-size: 22px; letter-spacing: 2px; }
+.sabias-grande p { margin: 0; font-size: 32px; line-height: 1.35; font-weight: 700; }
+.sabias-grande .chico { color: #6b5a48; font-size: 14px; }
+.sabias-cuenta { margin-top: 8px; padding-top: 16px; border-top: 1px solid #e3d6c2; font-size: 16px; color: #6b5a48; }
+.sabias-cuenta strong { color: #2d6a89; font-size: 20px; }
+
+/* ---------- Telón entre escenarios (lo mueve main.js con --p: −1 → 0 → 1) ---------- */
+#cortina { position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.cortina-panel {
+  position: absolute; top: -40px; bottom: -40px; left: -200px; width: 1680px;
+  transform: translateX(calc(var(--p, 0) * 1700px)) skewX(-12deg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(180deg, #e8894a 0%, #b8542a 60%, #6b2f1a 100%);
+  box-shadow: 0 0 0 14px rgba(11, 7, 4, .55), 0 0 80px rgba(0, 0, 0, .6);
+}
+#cortina[data-tipo="noche"] .cortina-panel { background: linear-gradient(180deg, #2a3a55 0%, #1c2638 55%, #0d1320 100%); }
+.cortina-panel > * { transform: skewX(12deg); }
+.cortina-num { font: 700 18px 'Space Grotesk', sans-serif; letter-spacing: 4px; color: rgba(255, 248, 238, .8); }
+.cortina-titulo { font: italic 900 96px/1 'Space Grotesk', sans-serif; letter-spacing: -3px; color: var(--texto); text-shadow: 0 6px 0 rgba(0, 0, 0, .25); }
+.cortina-lema { font-size: 20px; font-weight: 600; color: rgba(255, 248, 238, .9); }

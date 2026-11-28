@@ -6,8 +6,8 @@
 <title>Huaico Rush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/camara.css?v=2">
-<link rel="stylesheet" href="css/juego.css?v=4">
+<link rel="stylesheet" href="css/camara.css?v=5">
+<link rel="stylesheet" href="css/juego.css?v=5">
 </head>
 <body>
 <div id="stage">
@@ -137,6 +137,15 @@
     </div>
   </section>
 
+  <section id="pantallaSabias" class="pantalla oscura-centro" hidden>
+    <div class="sabias-grande" role="alert">
+      <span class="sabias-titulo">¿SABÍAS QUE…?</span>
+      <p id="sabiasGrandeTexto"></p>
+      <span class="chico" id="sabiasGrandeFuente"></span>
+      <div class="sabias-cuenta">El puesto abre en <strong id="sabiasGrandeNum">5</strong></div>
+    </div>
+  </section>
+
   <section id="pantallaPuesto" class="pantalla transparente" hidden>
     <aside class="sabias" aria-label="¿Sabías que…?">
       <span class="sabias-titulo">¿SABÍAS QUE…?</span>
@@ -172,6 +181,14 @@
   </section>
 
   <section id="pantallaEntrada" class="pantalla negra" hidden></section>
+
+  <div id="cortina" aria-live="polite" hidden>
+    <div class="cortina-panel">
+      <span class="cortina-num" id="cortinaNum">ESCENARIO 2 DE 3</span>
+      <strong class="cortina-titulo" id="cortinaTitulo">LA CARRETERA</strong>
+      <span class="cortina-lema" id="cortinaLema"></span>
+    </div>
+  </div>
 
   <div id="zonaSegura" hidden>
     <svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" class="abs">
@@ -230,8 +247,9 @@
     <p class="est-fuentes">Infórmate en INDECI · CENEPRED · SENAMHI</p>
     <button id="btnOtraVez" class="btn primario est-boton" type="button">Jugar otra vez</button>
   </section>
+  <div id="fundido" aria-hidden="true"></div>
 </div>
 
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { botiquinSVG } from '../render/sprites.js?v=4';
+import { botiquinSVG } from '../render/sprites.js?v=5';
 
 // Huaico Rush · íconos de los artículos (los mismos de los diseños), como SVG en texto.
 

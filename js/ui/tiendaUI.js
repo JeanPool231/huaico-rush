@@ -1,13 +1,13 @@
 // Huaico Rush · dibuja una Tienda (inicial o puesto) dentro de un contenedor HTML.
 
-import { icono } from './iconos.js?v=4';
-import { ARTICULO } from '../game/articulos.js';
+import { icono } from './iconos.js?v=5';
+import { ARTICULO } from '../game/articulos.js?v=5';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /**
  * @param {HTMLElement} cont
- * @param {import('../game/tienda.js').Tienda} tienda
+ * @param {import('../game/tienda.js?v=5').Tienda} tienda
  * @param {{ puesto?: boolean }} op
  */
 export function pintarTienda(cont, tienda, { puesto = false } = {}) {

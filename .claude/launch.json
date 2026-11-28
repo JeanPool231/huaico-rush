@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "huaico-rush", "runtimeExecutable": "python3", "runtimeArgs": ["servidor.py", "8000"], "port": 8000 },
+    { "name": "deck-vista", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8010", "--directory", "/tmp/claude-1000/-home-jjean-huaico-rush/a933dc0c-dae5-4d33-b0ba-53c7f7f16ef5/scratchpad/deck"], "port": 8010 }
+  ]
+}

@@ -153,10 +153,11 @@ function corredor(pintar, { sw = 0, duck = 0, saltoP = -1, inclinacion = 0, casc
   }
   pierna(1);
   pierna(-1);
-  brazo(-1);
   const x = -106 * seno, y = cadera + 106 * coseno;
   pintar(HERO.mochila, x, y, giro);
   pintar(HERO.torso, x, y, giro);
+  // los dos brazos van delante del torso: el izquierdo quedaba tapado por la mochila
+  brazo(-1);
   brazo(1);
   // La cabeza sigue el cuello y conserva la mirada al frente al deslizarse.
   const cuelloX = 86 * seno, cuelloY = cadera - 86 * coseno;

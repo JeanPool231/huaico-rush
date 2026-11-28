@@ -2,7 +2,7 @@
 // Recibe acciones ('izquierda', 'derecha', 'arriba', agachado) y avanza el tiempo con update(dt).
 // Incluye los efectos de la mochila y la calma entre oleadas.
 
-import { PZ, ANCHO_CARRIL, Z_APARICION, DURACION_SALTO, frenteHuaico } from './mundo.js';
+import { PZ, ANCHO_CARRIL, Z_APARICION, DURACION_SALTO, frenteHuaico } from './mundo.js?v=5';
 
 // Qué obstáculos salen en cada escenario
 export const OBSTACULOS = {
@@ -75,6 +75,8 @@ export class Carrera {
     this.mensajes = []; // { texto, tipo, t } para el HUD
     this.banner = null; // { texto, hasta }
     this.calma = null; // { t, cerrado } mientras dura la calma entre oleadas
+    this.lodoVisible = 1; // 1 = el huaico se ve detrás · 0 = desapareció durante la calma
+    this.cortinaDesde = null; // cuándo terminó la calma, para retirar el telón
     this.terminado = false;
 
     this.mochila = mochila.map((s) => ({ ...s }));
@@ -93,13 +95,32 @@ export class Carrera {
   get quedanS() { return Math.max(0, this.cfg.duracionFaseS - this.faseT); }
   tiene(id) { return this.mochila.some((s) => s.id === id && !s.usado); }
 
-  /** Etapa de la calma: 'llega' (0–3 s) · 'puesto' (3–10 s) · 'oleada' (10–15 s) · null */
+  /** Etapa de la calma: 'llega' (0–3 s) · 'sabias' (3–8 s) · 'puesto' (8–27 s) · 'oleada' (27–30 s) · null */
   get etapaCalma() {
     if (!this.calma) return null;
     const c = this.cfg.calma, t = this.calma.t;
     if (t < c.llegaS) return 'llega';
+    if (t < c.sabiasHastaS) return 'sabias';
     if (t < c.puestoHastaS && !this.calma.cerrado) return 'puesto';
     return 'oleada';
+  }
+  /**
+   * Telón que tapa el cambio de escenario al terminar la calma.
+   * p: −1 fuera a la izquierda → 0 tapando → 1 fuera a la derecha. null si no hay telón.
+   */
+  get cortina() {
+    const dur = this.cfg.calma.cortinaS ?? 0.7;
+    const datos = (p) => ({ p, tipo: this.fase.tipo, texto: this.fase.escenario, num: Math.floor(this.faseIdx / 3) + 1 });
+    if (this.calma) {
+      const prev = this.cfg.fases[this.faseIdx - 1];
+      if (!this.fase || !prev || prev.tipo === this.fase.tipo) return null;
+      const r = this.cfg.calma.duracionS - this.calma.t;
+      return r < dur ? datos(-r / dur) : null;
+    }
+    if (this.cortinaDesde == null) return null;
+    const u = this.t - this.cortinaDesde, quieto = dur * 0.6;
+    if (u >= quieto + dur) { this.cortinaDesde = null; return null; }
+    return datos(u < quieto ? 0 : (u - quieto) / dur);
   }
   get calmaRestanteS() { return this.calma ? Math.max(0, this.cfg.calma.duracionS - this.calma.t) : 0; }
   /** El escenario que viene después de la calma (para saber si ofrecer la linterna). */
@@ -225,13 +246,19 @@ export class Carrera {
   _updateCalma(dt) {
     this.calma.t += dt;
     // el huaico se detiene lejos y vuelve a acercarse en la cuenta regresiva
-    const objetivo = this.etapaCalma === 'oleada' ? -0.4 : 1.8;
+    const oleada = this.etapaCalma === 'oleada';
+    const objetivo = oleada ? -0.4 : 1.8;
+    const c = this.cfg.calma;
+    this.lodoVisible = oleada ? Math.min(1, this.lodoVisible + dt / (c.lodoVuelveS || 1.5)) : Math.max(0, this.lodoVisible - dt / (c.lodoSaleS || 2.5));
     this.huaicoOff += (objetivo - this.huaicoOff) * Math.min(1, dt * 1.5);
     this.x += (this.carril * ANCHO_CARRIL - this.x) * Math.min(1, dt * 12);
     this.duck = 0;
     this.saltoT = -1;
     if (this.calma.t >= this.cfg.calma.duracionS) {
+      const cambia = this.cortina !== null || this.cfg.fases[this.faseIdx - 1]?.tipo !== this.fase.tipo;
       this.calma = null;
+      this.lodoVisible = 1;
+      if (cambia) this.cortinaDesde = this.t;
       this.banner = { texto: `${this.fase.escenario.toUpperCase()} · FASE ${this.faseIdx + 1}`, hasta: this.t + 2.5 };
       // los obstáculos nuevos del escenario salen primero, como tutorial
       this.tutorial = OBSTACULOS[this.fase.tipo].filter((k) => !this.vistos.has(k));
@@ -395,6 +422,7 @@ export class Carrera {
       t: this.t,
       avance: this.avance,
       huaicoOff: this.huaicoOff,
+      lodo: this.lodoVisible,
       obstaculos: this.obstaculos,
       items: this.items,
       jugador: {

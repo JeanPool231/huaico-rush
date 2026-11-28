@@ -88,11 +88,11 @@ ANIMACIÓN DE ENTRADA (~15 s, se puede saltar)
    ↓
 ESCENARIO 1 · EL BARRIO       Fase 1 → Fase 2 → Fase 3   (1:30 sin parar)
    ↓
-🟫 CALMA ENTRE OLEADAS (15 s)  → puesto de abastecimiento + dato
+🟫 CALMA ENTRE OLEADAS (30 s)  → «¿Sabías que…?» + puesto de abastecimiento
    ↓
 ESCENARIO 2 · LA CARRETERA    Fase 4 → Fase 5 → Fase 6   (1:30 sin parar)
    ↓
-🟫 CALMA ENTRE OLEADAS (15 s)  → puesto (aquí siempre hay linterna)
+🟫 CALMA ENTRE OLEADAS (30 s)  → «¿Sabías que…?» + puesto (aquí siempre hay linterna)
    ↓
 ESCENARIO 3 · LA NOCHE        Fase 7 → Fase 8 → Fase 9   (1:30 sin parar)
    ↓
@@ -107,9 +107,9 @@ ESTADÍSTICAS (~20 s)
 | Tienda inicial | ~30 s (sin límite) |
 | Animación de entrada | 15 s |
 | **Carrera (9 fases)** | **4:30** |
-| 2 calmas entre oleadas | 30 s |
+| 2 calmas entre oleadas | 1:00 |
 | Refugio + estadísticas | 35 s |
-| **Total** | **≈ 6:45** |
+| **Total** | **≈ 7:15** |
 
 > Si hay que recortar para la demo, se puede saltar la animación de entrada y acortar el tutorial.
 
@@ -250,7 +250,7 @@ Precios iniciales, ajustables en `config.js`:
 - **La mochila tiene 3 espacios.** No se puede llevar todo: hay que priorizar.
 - **Los artículos se gastan en cada partida** (el casco se rompe, el botiquín se usa). Si fueran permanentes, a la 3.ª partida tendrías todo y la tienda dejaría de importar.
 - **El dinero se guarda entre partidas** (en el `localStorage` del navegador). Cuanto más juegas, más puedes comprar.
-- **Dinero inicial: S/ 30** en la primera partida (alcanza para unos 2 artículos). Así el compañero externo de la demo puede usar la tienda desde el inicio.
+- **Dinero inicial: S/ 0** en la primera partida. La primera vez se juega sin mochila y el dinero se gana jugando; «Reiniciar el dinero guardado» también vuelve a S/ 0.
 - Hay un botón oculto en modo debug para **reiniciar el dinero** antes de la demo.
 
 ### 9.3 Cómo se gana dinero
@@ -278,12 +278,12 @@ Al final de la partida se suma un bono por las vidas que te quedan. Valores ajus
 
 **Cuándo:** solo **entre escenarios** (después de la fase 3 y de la fase 6). Son 2 en total. Entre fases del mismo escenario no hay pausa.
 
-**Qué pasa en pantalla (15 s):**
-1. El huaico se asienta, el ruido baja y el personaje se detiene jadeando. Los animales se sientan detrás.
-2. Mensaje: *"El huaico se detuvo… pero no regreses. Suelen venir más oleadas."*
-3. A un costado aparece un **puesto de abastecimiento** (bodeguita o carpa de brigadistas).
-4. Tarjeta **"¿Sabías que…?"** con un dato de prevención.
-5. En los últimos 5 s vuelve el retumbo, sale **"¡Se viene otra oleada!"** y la persecución sigue en el escenario siguiente.
+**Qué pasa en pantalla (30 s):**
+1. **0–3 s:** el huaico se detiene y **el lodo de atrás se desvanece** (2,5 s). Mensaje: *"El huaico se detuvo… pero no regreses. Suelen venir más oleadas."*
+2. **3–8 s:** **"¿Sabías que…?" a pantalla completa** con un dato de prevención. No se puede saltar, para que sí o sí se lea.
+3. **8–27 s:** **puesto de abastecimiento**. Bajar la cabeza lo cierra antes.
+4. **27–30 s:** vuelve el lodo, sale **"¡Se viene otra oleada!"** con cuenta de 3 s.
+5. Un **telón con el nombre del escenario** ("La carretera", "La noche") tapa el cambio de escenario y la persecución sigue.
 
 **Reglas del puesto:**
 - Sirve para **reponer** lo que se gastó: el casco roto o el botiquín usado.
@@ -477,7 +477,9 @@ TITLE → TUTORIAL → SHOP → INTRO → RUN(escenario 1) → CALM → RUN(esce
 - [x] Botiquines, animales en fila + contador, HUD (`js/hud.js`) y estadísticas del escenario 1
 - [ ] Probar el escenario 1 con cámara real y ajustar velocidades e intervalos (`CONFIG.juego.fases`)
 - [x] Tienda inicial, mochila de 3 espacios, efectos de los 7 artículos y dinero guardado en `localStorage` (`js/game/tienda.js`, `articulos.js`, `economia.js`, `js/ui/`; pruebas en `tests/tienda.test.mjs`)
-- [x] Calma entre oleadas (15 s, después de las fases 3 y 6) con puesto ×1,5, linterna asegurada antes de la noche y cuenta regresiva; partida completa de 9 fases = 5:00
+- [x] Calma entre oleadas (30 s, después de las fases 3 y 6): lodo que se desvanece, «¿Sabías que…?» a pantalla completa, puesto ×1,5, linterna asegurada antes de la noche, cuenta de 3 s y telón al cambiar de escenario; partida completa de 9 fases = 5:30
+- [x] Transiciones: la intro se funde con la portada, fundido a negro entre pantallas
+- [x] `servidor.py`: servidor local sin caché (los lanzadores lo usan)
 - [x] Escenarios 2 (carretera: río, cerro, barandas, atardecer) y 3 (noche: oscuridad, linterna, relámpagos), con auto varado, poste caído, charco de lodo (te frena; con botas no) y cables; tutorial con etiqueta la 1.ª vez de cada obstáculo
 - [x] Intro animada (el aviso se rompe y baja el huaico), título, 3 escenas de entrada, subida a la zona segura (inclinar a la derecha; 2.ª oportunidad), refugio al amanecer y estadísticas con medalla (`js/ui/escenas.js`, `fondo.js`)
 - [ ] Banco de datos de prevención con fuentes (`tips.json`)

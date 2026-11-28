@@ -71,14 +71,18 @@ export const CONFIG = {
     subida: { avisoS: 4 },
     calma: {
       despuesDe: [3, 6],
-      duracionS: 15,
+      duracionS: 30,
       llegaS: 3, // 0–3 s: «el huaico se detuvo… no regreses»
-      puestoHastaS: 10, // 3–10 s: puesto abierto · 10–15 s: «¡se viene otra oleada!»
+      sabiasHastaS: 8, // 3–8 s: «¿Sabías que…?» a pantalla completa (no se puede saltar)
+      puestoHastaS: 27, // 8–27 s: puesto abierto · 27–30 s: «¡se viene otra oleada!»
+      lodoSaleS: 2.5, // el lodo de atrás se desvanece en este tiempo
+      lodoVuelveS: 1.5, // y reaparece con la nueva oleada
+      cortinaS: 0.7, // telón entre escenarios: entra, se queda y sale
     },
   },
 
   tienda: {
-    dineroInicial: 30, // la primera vez (luego se guarda lo que ganes)
+    dineroInicial: 0, // la primera vez (luego se guarda lo que ganes)
     capacidad: 3,
     multiplicadorPuesto: 1.5,
     articulosPuesto: 3,

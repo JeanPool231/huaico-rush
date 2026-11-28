@@ -7,7 +7,7 @@ URL="http://localhost:$PUERTO/index.html"
 echo "Huaico Rush en $URL  (Ctrl+C para cerrar)"
 ( sleep 1; xdg-open "$URL" 2>/dev/null || open "$URL" 2>/dev/null ) &
 if command -v python3 >/dev/null 2>&1; then
-  python3 -m http.server "$PUERTO"
+  python3 servidor.py "$PUERTO"
 else
-  python -m http.server "$PUERTO"
+  python servidor.py "$PUERTO"
 fi

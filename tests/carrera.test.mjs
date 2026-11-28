@@ -173,7 +173,10 @@ ok(c.obstaculos.length === 0, 'la calma limpia la calle');
 ok(c.siguienteEscenario === 'La carretera', 'después de la calma 1 viene la carretera');
 c.proxObs = 0;
 avanzar(c, 3.5);
-ok(c.etapaCalma === 'puesto' && c.obstaculos.length === 0, 'a los 3 s se abre el puesto y no aparecen obstáculos');
+ok(c.etapaCalma === 'sabias' && c.obstaculos.length === 0, 'a los 3 s se muestra «¿Sabías que…?» y no aparecen obstáculos');
+ok(c.lodoVisible === 0 && c.estadoRender().lodo === 0, 'el lodo de atrás desaparece durante la calma');
+avanzar(c, 5);
+ok(c.etapaCalma === 'puesto' && c.obstaculos.length === 0, 'a los 8 s se abre el puesto');
 ok(c.huaicoOff > 1, 'durante la calma el huaico se queda lejos');
 c.accion('derecha');
 ok(c.carril === 0, 'durante la calma el personaje no se mueve de carril');
@@ -181,8 +184,27 @@ c.cerrarPuesto();
 ok(c.etapaCalma === 'oleada', 'bajar la cabeza cierra el puesto y empieza la cuenta de la oleada');
 c.aplicarCompras([{ id: 'casco', usado: false }], 5);
 ok(c.casco && c.dinero === 5, 'lo comprado en el puesto se activa (casco) y se descuenta el dinero');
-avanzar(c, 6);
-ok(!c.calma && c.faseIdx === 3, 'la calma dura 15 s y sigue la fase 4');
+avanzar(c, 1);
+ok(c.lodoVisible > 0.5, 'con la nueva oleada el lodo vuelve a aparecer');
+ok(c.cortina === null, 'el telón aún no aparece al inicio de la cuenta');
+avanzar(c, 1.6);
+ok(c.cortina && c.cortina.p < 0 && c.cortina.texto === 'La carretera', 'el telón de «La carretera» entra al final de la cuenta');
+avanzar(c, 0.5);
+ok(!c.calma && c.faseIdx === 3, 'la oleada dura 3 s y sigue la fase 4');
+ok(c.lodoVisible === 1, 'el huaico vuelve a verse completo');
+ok(c.cortina && c.cortina.p >= 0, 'el telón tapa el cambio de escenario y luego sale');
+avanzar(c, 1.5);
+ok(c.cortina === null, 'el telón se retira');
+
+console.log('La calma completa dura 30 s');
+c = conMochila([], 20);
+c.faseIdx = 2;
+c.faseT = CONFIG.juego.duracionFaseS - 0.01;
+avanzar(c, 0.05);
+avanzar(c, CONFIG.juego.calma.duracionS - 0.2);
+ok(c.calma && c.etapaCalma === 'oleada', 'sin cerrar el puesto, la oleada llega al final');
+avanzar(c, 0.3);
+ok(!c.calma && CONFIG.juego.calma.duracionS === 30, 'la calma dura 30 s');
 
 console.log('Obstáculos de la carretera y la noche');
 c = carreraQuieta();
@@ -253,7 +275,7 @@ ok(c.mensajes.some((m) => m.tipo === 'noche') && !c.estadoRender().linterna, 'si
 console.log('Partida completa (9 fases + 2 calmas) sin mover al personaje');
 c = new Carrera(CONFIG.juego, semilla(9));
 let calmas = 0, enCalma = false;
-for (let i = 0; i < 60 * 320 && !c.terminado; i++) {
+for (let i = 0; i < 60 * 400 && !c.terminado; i++) {
   c.update(1 / 60);
   if (c.calma && !enCalma) calmas++;
   enCalma = !!c.calma;
@@ -261,7 +283,7 @@ for (let i = 0; i < 60 * 320 && !c.terminado; i++) {
 ok(c.terminado && c.registro.length === 9, 'termina después de 9 fases');
 ok(calmas === 2, `hay 2 calmas (${calmas})`);
 const esperado = 9 * CONFIG.juego.duracionFaseS + 2 * CONFIG.juego.calma.duracionS;
-ok(Math.abs(c.t - esperado - CONFIG.juego.subida.avisoS) < 0.2, `dura 5:00 + 4 s de la 2.ª subida (${c.t.toFixed(1)} s)`);
+ok(Math.abs(c.t - esperado - CONFIG.juego.subida.avisoS) < 0.3, `dura 9 fases + 2 calmas + 4 s de la 2.ª subida (${c.t.toFixed(1)} s)`);
 ok(!c.subio && c.medalla !== 'oro', 'sin subir a la zona segura no hay medalla de oro');
 
 console.log('Subida a la zona segura');

@@ -5,9 +5,9 @@
 // Cómo funciona: cada frame se arma una lista de figuras (caminos SVG + color) de atrás hacia
 // adelante ("algoritmo del pintor") y se pintan con Path2D.
 
-import { P, K, CAM } from './proyeccion.js';
-import { PZ, frenteHuaico } from '../game/mundo.js';
-import { dibujarPersonaje, dibujarSprite } from './sprites.js?v=4';
+import { P, K, CAM } from './proyeccion.js?v=5';
+import { PZ, frenteHuaico } from '../game/mundo.js?v=5';
+import { dibujarPersonaje, dibujarSprite } from './sprites.js?v=5';
 
 // ---------- utilidades ----------
 const frac = (v) => v - Math.floor(v);
@@ -225,6 +225,7 @@ export class RenderEscena {
     for (const [x, z0, r] of PRE.puddles) { const z = wrap(z0 + avance, -6, 12); if (z < zf(x) - 0.6) { const ps = []; for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8; ps.push([x + r * Math.cos(a) * 1.4, 0, z + r * Math.sin(a)]); } poly(ps, '#5C4630', null, 0, 0.75); } }
 
     // ---------- huaico ----------
+    const iLodo = L.length; // todo lo que sigue es el huaico: se desvanece durante la calma
     const xs = []; for (let i = -44; i <= 44; i++) xs.push(i * 0.5);
     const fr = xs.map((x) => P(x, 0, zf(x)));
     add(dPts(fr.concat(xs.slice().reverse().map((x) => P(x, 0, zf(x) - 1.6))), true), '#2A1A0C', null, 0, 0.35);
@@ -268,6 +269,9 @@ export class RenderEscena {
       const c = P(sp.x, h, z), k = K(sp.x, h, z) * sp.s;
       add(dEll(c[0], c[1], k, k * 0.8), '#5A3719', null, 0, 1 - u * 0.6);
     }
+
+    const alfaLodo = est.lodo ?? 1;
+    if (alfaLodo < 1) for (let i = iLodo; i < L.length; i++) L[i].o *= alfaLodo;
 
     // ---------- casas (las que entran al lodo se cortan y se destruyen) ----------
     const hs = (esc === 'carretera' ? [] : PRE.houses).map((d) => ({ ...d, z0: wrap(d.z + avance, -6.5, 11.5) })).sort((a, b) => b.z0 - a.z0);

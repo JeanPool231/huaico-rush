@@ -9,16 +9,17 @@ import { CONFIG } from './config.js';
 import { HeadTracker } from './vision/headTracker.js?v=2';
 import { Calibrador, DetectorGestos } from './vision/gestures.js';
 import { dibujarCamara, mostrarAvisoCalibracion } from './vision/vistaCamara.js?v=2';
-import { Carrera } from './game/carrera.js';
+import { Carrera } from './game/carrera.js?v=4';
 import { Tienda, articulosPuesto } from './game/tienda.js';
 import { ARTICULO } from './game/articulos.js';
 import { CONSEJOS, FUENTE } from './game/consejos.js';
 import { leerDinero, guardarDinero, reiniciarDinero } from './game/economia.js';
-import { RenderEscena } from './render/escena.js';
-import { Hud } from './hud.js';
-import { pintarTienda } from './ui/tiendaUI.js';
-import { icono } from './ui/iconos.js';
-import { montarIntro, montarTitulo, escenaEntrada, DURACION_ESCENAS, refugioSVG } from './ui/escenas.js';
+import { personajeSVG } from './render/sprites.js?v=4';
+import { RenderEscena } from './render/escena.js?v=4';
+import { Hud } from './hud.js?v=4';
+import { pintarTienda } from './ui/tiendaUI.js?v=4';
+import { icono } from './ui/iconos.js?v=4';
+import { montarIntro, montarTitulo, escenaEntrada, DURACION_ESCENAS, refugioSVG } from './ui/escenas.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('lienzo').getContext('2d');
@@ -42,7 +43,7 @@ let puesto = null; // tienda del puesto durante la calma
 let numCalma = 0;
 let tracker = null;
 let usaCamara = false;
-let agachadoTeclado = false;
+const teclasDeslizar = new Set();
 let agachadoCabeza = false;
 let ahoraS = 0;
 let finIntro = 0;
@@ -128,8 +129,8 @@ function ponerEscena(n) {
 function empezarCarrera() {
   $('pantallaEntrada').innerHTML = '';
   carrera = new Carrera(CONFIG.juego, Math.random, { mochila: tienda.mochila, dinero: tienda.dinero });
-  agachadoTeclado = false;
   agachadoCabeza = false;
+  actualizarAgachado();
   puesto = null;
   numCalma = 0;
   estado = 'carrera';
@@ -191,7 +192,7 @@ function llegarAlRefugio() {
   $('zonaSegura').hidden = true;
   guardarDinero(carrera.dinero);
   const c = carrera;
-  $('fondoRefugio').innerHTML = refugioSVG(c.animales);
+  $('fondoRefugio').innerHTML = refugioSVG(c.animales, { rescatados: c.rescatados });
   $('fondoRefugio').hidden = false;
   $('refTexto').innerHTML = c.animales
     ? `Tú y <b class="ambar">${c.animales} ${c.animales === 1 ? 'animal' : 'animales'}</b> están a salvo en la zona alta`
@@ -219,7 +220,8 @@ function mostrarEstadisticas() {
       <path d="M42 0 L62 60 L44 66 L22 4 Z" fill="#2B6CB0"/><path d="M98 0 L78 60 L96 66 L118 4 Z" fill="#C62828"/>
       <circle cx="70" cy="100" r="54" fill="${m.color}" stroke="${m.borde}" stroke-width="5"/>
       <circle cx="70" cy="100" r="40" fill="none" stroke="${m.borde}" stroke-opacity=".5" stroke-width="4"/>
-      <g fill="${m.borde}"><ellipse cx="70" cy="112" rx="13" ry="10"/><ellipse cx="53" cy="98" rx="5.5" ry="7"/><ellipse cx="63" cy="86" rx="5.5" ry="7"/><ellipse cx="77" cy="86" rx="5.5" ry="7"/><ellipse cx="87" cy="98" rx="5.5" ry="7"/></g>
+      <defs><clipPath id="finRetrato"><circle cx="70" cy="100" r="39"/></clipPath></defs>
+      <g clip-path="url(#finRetrato)"><g transform="translate(70 172) scale(.39)">${personajeSVG({ casco: c.casco })}</g></g>
     </svg>
     <span class="m-tipo">${m.tipo}</span>
     <span class="m-nombre">${m.nombre}</span>
@@ -248,7 +250,7 @@ function mostrarEstadisticas() {
 }
 
 // ---------- acciones (cabeza o teclado) ----------
-const TEXTO_GESTO = { izquierda: 'Inclinada ← — izquierda', derecha: 'Inclinada → — derecha', arriba: 'Cabeza ↑ — salta', abajo: 'Cabeza ↓ — agáchate' };
+const TEXTO_GESTO = { izquierda: 'Inclinada ← — izquierda', derecha: 'Inclinada → — derecha', arriba: 'Cabeza ↑ — salta', abajo: 'Cabeza ↓ — Deslízate' };
 
 function accion(ev) {
   if (estado === 'intro') irTitulo();
@@ -260,12 +262,12 @@ function accion(ev) {
   } else if (estado === 'refugio') { if (ev === 'abajo') mostrarEstadisticas(); }
   else if (estado === 'fin' && ev === 'arriba') abrirTienda();
 }
-function actualizarAgachado() { carrera.setAgachado(agachadoTeclado || agachadoCabeza); }
+function actualizarAgachado() { carrera.setAgachado(teclasDeslizar.size > 0 || agachadoCabeza); }
 const enMenu = () => estado === 'tienda' || estado === 'entrada' || estado === 'refugio' || (estado === 'carrera' && carrera.etapaCalma === 'puesto');
 
 addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (k === ' ' && e.target === btnCalibrar) return;
+  if ((k === ' ' || k === 'enter') && e.target.closest?.('button')) return;
   if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (estado === 'intro') { irTitulo(); return; }
@@ -273,8 +275,8 @@ addEventListener('keydown', (e) => {
   else if (k === 'arrowright' || k === 'd') accion('derecha');
   else if (k === 'arrowup' || k === 'w' || k === ' ') accion('arriba');
   else if (k === 'arrowdown' || k === 's' || (k === 'enter' && enMenu())) {
+    if (k !== 'enter') { teclasDeslizar.add(k); actualizarAgachado(); }
     if (enMenu()) accion('abajo');
-    else { agachadoTeclado = true; actualizarAgachado(); }
   } else if (k === 'p' && (estado === 'carrera' || estado === 'pausa')) {
     estado = estado === 'carrera' ? 'pausa' : 'carrera';
     $('pantallaPausa').hidden = estado !== 'pausa';
@@ -283,8 +285,9 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   const k = e.key.toLowerCase();
-  if (k === 'arrowdown' || k === 's') { agachadoTeclado = false; actualizarAgachado(); }
+  if (teclasDeslizar.delete(k)) actualizarAgachado();
 });
+addEventListener('blur', () => { teclasDeslizar.clear(); actualizarAgachado(); });
 // botones «Saltar» de la intro y de las escenas
 $('stage').addEventListener('click', (e) => {
   if (!e.target.closest('[data-saltar]')) return;
@@ -316,7 +319,7 @@ function alFrame({ landmarks, pose, fps, t }) {
     dibujarCamara(guiaHud, video, pose ? landmarks : null, { gesto: r?.estado });
     if (!pose) hud.gesto('No se detecta tu rostro');
   }
-  if (!r) return;
+  if (!r) { agachadoCabeza = false; actualizarAgachado(); return; }
   for (const ev of r.eventos) accion(ev);
   hud.gesto(TEXTO_GESTO[r.eventos.at(-1)] || TEXTO_GESTO[r.estado.v] || TEXTO_GESTO[r.estado.h] || 'Cabeza al centro');
   const agachado = r.estado.agachado && estado === 'carrera' && !carrera.calma;

@@ -1,6 +1,6 @@
 // Huaico Rush · dibuja una Tienda (inicial o puesto) dentro de un contenedor HTML.
 
-import { icono } from './iconos.js';
+import { icono } from './iconos.js?v=4';
 import { ARTICULO } from '../game/articulos.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -12,11 +12,12 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
  */
 export function pintarTienda(cont, tienda, { puesto = false } = {}) {
   const sel = tienda.seleccionado;
+  const recien = tienda.ultimo?.ok ? tienda.ultimo.id : null; // lo recién comprado se anima una vez
   const tarjetas = tienda.articulos.map((a, i) => {
     const es = i === tienda.sel;
     const tiene = tienda.tiene(a.id);
     const alcanza = a.precioFinal <= tienda.dinero;
-    const clases = ['tarjeta', es ? 'sel' : '', tiene ? 'tiene' : '', !alcanza && !tiene && !es ? 'apagada' : ''].join(' ');
+    const clases = ['tarjeta', es ? 'sel' : '', tiene ? 'tiene' : '', a.id === recien ? 'recien' : '', !alcanza && !tiene && !es ? 'apagada' : ''].join(' ');
     const precio = tiene
       ? '<span class="chip tiene">En tu mochila</span>'
       : `${puesto && a.precioFinal !== a.precio ? `<s>S/ ${a.precio}</s>` : ''}<span class="chip ${alcanza ? '' : 'caro'}">S/ ${a.precioFinal}</span>`;
@@ -33,7 +34,7 @@ export function pintarTienda(cont, tienda, { puesto = false } = {}) {
   const espacios = Array.from({ length: tienda.capacidad }, (_, i) => {
     const s = tienda.mochila[i];
     if (!s) return '<div class="espacio vacio" aria-label="Espacio vacío">+</div>';
-    return `<div class="espacio ${s.usado ? 'usado' : ''}">${icono(s.id, 60, ARTICULO[s.id].nombre)}${s.usado ? '<span class="x" aria-label="usado">✕</span>' : ''}</div>`;
+    return `<div class="espacio ${s.usado ? 'usado' : ''} ${s.id === recien && !s.usado ? 'nuevo' : ''}">${icono(s.id, 60, ARTICULO[s.id].nombre)}${s.usado ? '<span class="x" aria-label="usado">✕</span>' : ''}</div>`;
   }).join('');
   const usados = tienda.mochila.filter((s) => !s.usado).length;
 

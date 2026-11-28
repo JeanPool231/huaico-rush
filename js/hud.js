@@ -1,10 +1,16 @@
 // Huaico Rush · HUD (capa HTML sobre el canvas)
 
-import { icono } from './ui/iconos.js';
+import { icono } from './ui/iconos.js?v=4';
 import { ARTICULO } from './game/articulos.js';
 
 const $ = (id) => document.getElementById(id);
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** Reinicia una animación CSS de una sola vez (la clase define la animación). */
+function pulso(el, clase = 'pulso') {
+  el.classList.remove(clase);
+  void el.offsetWidth;
+  el.classList.add(clase);
+}
 const CORAZON = (lleno) =>
   `<svg role="img" aria-label="${lleno ? 'Vida' : 'Vida perdida'}" width="24" height="22" viewBox="0 0 24 22"><path d="M12 20 L3 11 A5 5 0 0 1 12 4 A5 5 0 0 1 21 11 Z" fill="${lleno ? '#E2552D' : 'none'}" stroke="${lleno ? 'none' : '#8C7B66'}" stroke-width="2.5"/></svg>`;
 
@@ -37,7 +43,8 @@ export class Hud {
     const cerca = c.cercania;
     $('hudCerca').style.width = (cerca * 100).toFixed(0) + '%';
     const color = cerca > 0.75 ? '#FF6B5B' : cerca > 0.5 ? '#F2A93B' : '#C9A77C';
-    $('hudCerca').style.background = `linear-gradient(90deg, #6b4325, ${color})`;
+    $('hudCerca').style.setProperty('--cerca', color);
+    $('hudCerca').classList.toggle('muy-cerca', cerca > 0.75); // forma además del color
     $('hudCercaTexto').textContent = cerca > 0.75 ? 'MUY CERCA' : cerca > 0.5 ? 'CERCA' : 'A DISTANCIA';
     $('hudCercaTexto').style.color = color;
 
@@ -49,12 +56,17 @@ export class Hud {
       this._tAnim = setTimeout(() => $('hudAnimales').classList.remove('verde'), 900);
       this._animales = c.animales;
     }
-    $('hudDinero').textContent = `S/ ${c.dinero}`;
+    if (c.dinero !== this._dinero) {
+      if (this._dinero != null && c.dinero > this._dinero) pulso($('hudDinero'));
+      $('hudDinero').textContent = `S/ ${c.dinero}`;
+      this._dinero = c.dinero;
+    }
     $('hudDist').textContent = Math.round(c.avance * 2).toLocaleString('es-PE');
 
     // vidas
     const clave = `${c.vidas}/${c.maxVidas}`;
     if (clave !== this._vidas) {
+      if (this._vidas && c.vidas < parseInt(this._vidas, 10)) pulso($('hudVidas'), 'golpe');
       $('hudVidas').innerHTML = Array.from({ length: c.maxVidas }, (_, i) => CORAZON(i < c.vidas)).join('');
       this._vidas = clave;
     }
@@ -75,7 +87,7 @@ export class Hud {
     const m = c.mensajes[c.mensajes.length - 1];
     const toast = $('toast');
     if (m && c.t - m.t < 1.6) {
-      if (m !== this._ultimoMsg) { toast.textContent = m.texto; toast.className = 'toast ' + m.tipo; this._ultimoMsg = m; }
+      if (m !== this._ultimoMsg) { toast.textContent = m.texto; toast.className = 'toast ' + m.tipo; pulso(toast, 'entra'); this._ultimoMsg = m; }
       toast.hidden = false;
     } else toast.hidden = true;
 

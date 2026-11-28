@@ -47,6 +47,7 @@ export class Carrera {
     this.golpeHasta = -1;
 
     this.animales = 0;
+    this.rescatados = [];
     this.botiquines = 0;
     this.golpes = 0;
     this.esquivados = 0;
@@ -341,6 +342,7 @@ export class Carrera {
       if (this.vidas < this.maxVidas) { this.vidas++; this._msg('+1 vida', 'botiquin'); }
       else this._msg('Botiquín', 'botiquin');
     } else {
+      this.rescatados.push(it.kind);
       this.animales++;
       this.faseStats.animales++;
       this._msg(`+1 ¡${NOMBRE_ANIMAL[it.kind]} rescatado!`, 'animal');
@@ -396,10 +398,12 @@ export class Carrera {
       obstaculos: this.obstaculos,
       items: this.items,
       jugador: {
+        inclinacion: this.carril - this.x / ANCHO_CARRIL,
         x: this.x, saltoP: this.saltoP, duck: this.duck, runT: this.runT,
         golpe: this.t < this.golpeHasta, invulnerable: this.invulnerable, casco: this.casco, quieto: !!this.calma,
       },
       seguidores: Math.min(3, this.animales),
+      rescatados: this.rescatados,
       extra: Math.max(0, this.animales - 3),
       alarma: this.enAlerta ? 0.7 + 0.3 * Math.sin(this.t * 8) : this.t < this.golpeHasta ? 0.5 : 0,
       etiquetas: this.fase.etiquetas,

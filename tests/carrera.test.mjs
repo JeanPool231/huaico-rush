@@ -4,6 +4,7 @@
 import { Carrera } from '../js/game/carrera.js';
 import { CONFIG } from '../js/config.js';
 import { PZ } from '../js/game/mundo.js';
+import { DetectorGestos } from '../js/vision/gestures.js';
 
 let fallas = 0;
 const ok = (cond, msg) => {
@@ -52,7 +53,30 @@ c.setAgachado(true);
 avanzar(c, 0.3);
 poner(c, 'barrera', 0);
 avanzar(c, 0.5);
-ok(c.golpes === 0, 'agacharse esquiva la barrera');
+ok(c.golpes === 0, 'deslizarse esquiva la barrera');
+
+console.log('Deslizamiento con la cabeza durante un salto');
+c = carreraQuieta();
+const detector = new DetectorGestos(CONFIG.gestos);
+detector.fijarNeutral({ lado: 0, vertical: 0.5 });
+function mirar(vertical, frames) {
+  for (let i = 0; i < frames; i++) {
+    const gesto = detector.actualizar({ lado: 0, vertical });
+    gesto.eventos.forEach((ev) => c.accion(ev));
+    c.setAgachado(gesto.estado.agachado);
+    c.update(1 / 60);
+  }
+}
+mirar(0.38, 10);
+mirar(0.62, 14);
+ok(c.enElAire && c.estadoRender().jugador.duck === 0, 'bajar la cabeza en el aire conserva la pose de salto');
+mirar(0.62, 40);
+ok(c.saltoP < 0 && c.duck > 0.95, 'el gesto sostenido inicia el deslizamiento al aterrizar');
+poner(c, 'cables', 0);
+mirar(0.62, 30);
+ok(c.esquivados === 1 && c.duck > 0.95, 'seguir mirando abajo permite pasar bajo los cables');
+mirar(0.5, 25);
+ok(c.estadoRender().jugador.duck < 0.01, 'volver a la posición neutral recupera la zancada');
 
 c = carreraQuieta();
 poner(c, 'barrera', 0);
